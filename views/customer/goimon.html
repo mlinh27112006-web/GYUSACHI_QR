@@ -320,12 +320,18 @@
       items.forEach(i => {
         ITEM_INDEX[type + ':' + i.id] = Object.assign({ type, category: g.name }, i);
         const q = cartQtyOf(type, i.id);
+        const imgBox = i.image
+          ? `<div class="w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-950 mb-2.5 border border-slate-800/80"><img src="${esc(i.image)}" alt="${esc(i.name)}" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.remove()"></div>`
+          : '';
         html.push(`
           <button onclick="addToCart('${type}', ${i.id})"
-            class="relative text-left rounded-2xl border ${q ? 'border-red-500 bg-red-950/30' : 'border-slate-800 bg-slate-900 hover:border-slate-600'} p-3.5 transition active:scale-95">
-            ${q ? `<span class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 text-xs font-black flex items-center justify-center">${q}</span>` : ''}
-            ${i.is_combo ? '<span class="text-[10px] font-black text-amber-400 tracking-widest">COMBO / SET</span>' : ''}
-            <div class="font-bold text-sm text-white leading-snug">${esc(i.name)}</div>
+            class="relative text-left flex flex-col justify-between rounded-2xl border ${q ? 'border-red-500 bg-red-950/30' : 'border-slate-800 bg-slate-900 hover:border-slate-600'} p-2.5 sm:p-3 transition active:scale-95">
+            ${q ? `<span class="absolute -top-2 -right-2 z-10 w-7 h-7 rounded-full bg-red-600 text-xs font-black flex items-center justify-center shadow-lg">${q}</span>` : ''}
+            <div class="w-full">
+              ${imgBox}
+              ${i.is_combo ? '<span class="block text-[10px] font-black text-amber-400 tracking-widest mb-0.5">COMBO / SET</span>' : ''}
+              <div class="font-bold text-sm text-white leading-snug">${esc(i.name)}</div>
+            </div>
             ${i.price !== undefined ? `<div class="mt-1.5 text-sm font-black text-amber-400">${money(i.price)}</div>` : ''}
           </button>`);
       });
