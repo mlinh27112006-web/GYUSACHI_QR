@@ -5,10 +5,10 @@
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
           <div class="flex items-center justify-between gap-3">
             <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Tình trạng hệ thống</h3>
-            <button onclick="loadSystem()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i>KIỂM TRA LẠI</button>
+            <button onclick="loadSystem()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold"><i class="fa-solid fa-rotate mr-1"></i>Kiểm tra lại</button>
           </div>
           <div id="sysHealth" class="mt-4 space-y-2 text-sm"></div>
-          <button onclick="sysCleanup()" class="mt-4 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-sm font-black transition">DỌN DỮ LIỆU KẸT</button>
+          <button onclick="sysCleanup()" class="mt-4 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-sm font-black transition">Dọn dữ liệu kẹt</button>
           <p class="text-xs text-slate-500 mt-2">Trả bàn bị kẹt "đang có khách" (không có đơn mở) về trống, đánh dấu lại bàn đang có đơn, và đóng các yêu cầu gọi nhân viên bị bỏ quên quá 2 giờ.</p>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
@@ -16,7 +16,7 @@
           <div class="mt-4 flex flex-wrap gap-3 items-end">
             <select id="sysAcc" class="fld flex-1 min-w-[12rem]"></select>
             <input id="sysPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN mới (4 số)" class="fld w-40 text-center">
-            <button onclick="sysResetPin()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-black transition">ĐẶT LẠI PIN</button>
+            <button onclick="sysResetPin()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-black transition">Đặt lại PIN</button>
           </div>
         </div>
       </section>

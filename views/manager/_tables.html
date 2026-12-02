@@ -8,9 +8,9 @@
           <button data-f="2"   onclick="setTblFloor(this.dataset.f)" class="tf chip px-3 py-1.5 rounded-full border border-slate-700 bg-slate-900 text-xs font-bold hover:border-red-500">Tầng 2</button>
           <div class="flex-1"></div>
           <a href="/qr-ban" target="_blank" data-nomgr class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-black transition">
-            <i class="fa-solid fa-qrcode mr-2"></i>IN MÃ QR BÀN</a>
+            <i class="fa-solid fa-qrcode mr-2"></i>In mã QR bàn</a>
           <button onclick="openTbl()" data-nomgr class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-black transition">
-            <i class="fa-solid fa-plus mr-2"></i>THÊM BÀN</button>
+            <i class="fa-solid fa-plus mr-2"></i>Thêm bàn</button>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
@@ -50,7 +50,7 @@
     const list = TBL.filter(t => tblFloor === 'all' || String(t.floor) === tblFloor);
     document.getElementById('tbBody').innerHTML = list.map(t => `
       <tr class="border-t border-slate-800 ${t.is_active ? '' : 'opacity-50'}">
-        <td class="px-4 py-3 font-bold text-white">${esc(t.id)}</td>
+        <td class="px-4 py-3 font-bold text-slate-100">${esc(t.id)}</td>
         <td class="px-4 py-3 text-slate-300">${esc(t.name)}</td>
         <td class="px-4 py-3 text-center">${t.floor}</td>
         <td class="px-4 py-3 text-center">${t.type === 'VIP' ? badge('VIP', 'bg-amber-950 text-amber-300') : '<span class="text-slate-400">Thường</span>'}</td>

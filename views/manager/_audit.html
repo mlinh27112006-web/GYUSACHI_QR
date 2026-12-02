@@ -35,7 +35,7 @@
     document.getElementById('auBody').innerHTML = r.logs.map(l => `
       <tr class="border-t border-slate-800 align-top">
         <td class="px-4 py-2.5 text-slate-400 whitespace-nowrap">${esc(l.at)}</td>
-        <td class="px-4 py-2.5 font-bold ${/Huỷ|Xoá/.test(l.action) ? 'text-red-300' : 'text-slate-100'}">${esc(l.action)}</td>
+        <td class="px-4 py-2.5 font-bold ${/Huỷ|Xoá/.test(l.action) ? 'text-rose-300' : 'text-slate-100'}">${esc(l.action)}</td>
         <td class="px-4 py-2.5">${esc(l.target)}</td>
         <td class="px-4 py-2.5 text-slate-400">${esc(l.detail)}</td>
       </tr>`).join('') ||

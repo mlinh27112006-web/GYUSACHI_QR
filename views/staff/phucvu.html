@@ -6,16 +6,15 @@
   <title>Phục vụ - Gyu Sachi</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
+  {% include '_theme.html' %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #050505; }
-    .side-btn.active { background: #dc2626; color: #fff; }
+    .side-btn.active { background: #2563eb; color: #fff; }
     .table-card { transition: .2s; }
     .table-card:hover { transform: translateY(-4px); }
-    .chip.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .chip.active { background: #2563eb; border-color: #2563eb; color: #fff; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { scrollbar-width: none; }
   </style>
@@ -30,29 +29,29 @@
 
     <div class="px-4 py-3 md:p-5 md:border-b border-slate-800 flex items-center justify-between gap-3">
       <div class="min-w-0">
-        <p class="text-red-500 font-black tracking-[0.3em] text-[10px] md:text-xs">GYU SACHI · PHỤC VỤ</p>
+        <p class="text-red-400 text-xs font-semibold">Gyu Sachi · Phục vụ</p>
         <p class="text-xs md:text-sm text-slate-300 md:text-slate-400 mt-1 truncate">
           <i class="fa-solid fa-user mr-1 text-amber-400"></i>
           {{ staff.name }} · {{ staff.role }}
         </p>
       </div>
       <a href="/#staff-login" class="md:hidden shrink-0 px-3 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-bold">
-        <i class="fa-solid fa-right-from-bracket mr-1"></i>THOÁT
+        <i class="fa-solid fa-right-from-bracket mr-1"></i>Thoát
       </a>
     </div>
 
     <nav class="px-3 pb-3 md:p-3 flex md:block gap-2 md:space-y-2 md:flex-1 overflow-x-auto no-scrollbar">
       <button id="side-all" onclick="setFloor('all')"
         class="side-btn shrink-0 whitespace-nowrap md:w-full text-left px-4 py-2.5 md:py-3 rounded-xl font-bold text-sm text-slate-300 hover:bg-slate-800 transition">
-        <i class="fa-solid fa-table-cells-large mr-2"></i>TẤT CẢ
+        <i class="fa-solid fa-table-cells-large mr-2"></i>Tất cả
       </button>
       <button id="side-1" onclick="setFloor(1)"
         class="side-btn shrink-0 whitespace-nowrap md:w-full text-left px-4 py-2.5 md:py-3 rounded-xl font-bold text-sm text-slate-300 hover:bg-slate-800 transition">
-        <i class="fa-solid fa-building mr-2"></i>TẦNG 1
+        <i class="fa-solid fa-building mr-2"></i>Tầng 1
       </button>
       <button id="side-2" onclick="setFloor(2)"
         class="side-btn shrink-0 whitespace-nowrap md:w-full text-left px-4 py-2.5 md:py-3 rounded-xl font-bold text-sm text-slate-300 hover:bg-slate-800 transition">
-        <i class="fa-solid fa-building mr-2"></i>TẦNG 2
+        <i class="fa-solid fa-building mr-2"></i>Tầng 2
       </button>
       <div class="hidden md:block pt-4 px-2 space-y-2 text-[11px] text-slate-400">
         <div class="flex items-center gap-2"><span class="w-3 h-3 rounded border-2 border-slate-600 bg-slate-900"></span>Bàn trống</div>
@@ -63,7 +62,7 @@
     <div class="hidden md:block p-3 border-t border-slate-800">
       <a href="/#staff-login"
         class="block text-center px-4 py-3 rounded-xl border border-slate-700 text-slate-300 text-sm font-bold hover:bg-slate-800 transition">
-        <i class="fa-solid fa-right-from-bracket mr-2"></i>ĐĂNG XUẤT
+        <i class="fa-solid fa-right-from-bracket mr-2"></i>Đăng xuất
       </a>
     </div>
   </aside>
@@ -71,7 +70,7 @@
   <!-- ================= KHU BÊN PHẢI ================= -->
   <main class="flex-1 min-h-0 overflow-y-auto p-3 md:p-6">
 
-    <h2 id="floorTitle" class="text-lg md:text-2xl font-black text-white uppercase tracking-wider mb-4 md:mb-6">TẤT CẢ BÀN</h2>
+    <h2 id="floorTitle" class="text-lg md:text-2xl font-black text-slate-100 uppercase tracking-wider mb-4 md:mb-6">Tất cả bàn</h2>
 
     <div id="tableGrid" class="space-y-8"></div>
   </main>
@@ -93,23 +92,23 @@
     </div>
     <button id="qrBtn" onclick="showQrModal()"
       class="hidden px-3 md:px-4 py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-300 hover:bg-sky-500 hover:text-slate-950 font-bold text-sm transition">
-      <i class="fa-solid fa-qrcode md:mr-2"></i><span class="hidden md:inline">HIỆN QR</span>
+      <i class="fa-solid fa-qrcode md:mr-2"></i><span class="hidden md:inline">Hiện QR</span>
     </button>
     <button id="moveBtn" onclick="showTblModal('move')"
       class="hidden px-3 md:px-4 py-2.5 rounded-xl bg-violet-500/15 border border-violet-500/40 text-violet-300 hover:bg-violet-500 hover:text-slate-950 font-bold text-sm transition">
-      <i class="fa-solid fa-right-left md:mr-2"></i><span class="hidden md:inline">CHUYỂN BÀN</span>
+      <i class="fa-solid fa-right-left md:mr-2"></i><span class="hidden md:inline">Chuyển bàn</span>
     </button>
     <button id="mergeBtn" onclick="showTblModal('merge')"
       class="hidden px-3 md:px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 font-bold text-sm transition">
-      <i class="fa-solid fa-object-group md:mr-2"></i><span class="hidden md:inline">GỘP BÀN</span>
+      <i class="fa-solid fa-object-group md:mr-2"></i><span class="hidden md:inline">Gộp bàn</span>
     </button>
     <button id="changeBtn" onclick="showChangeModal()"
       class="hidden px-3 md:px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 hover:bg-amber-500 hover:text-slate-950 font-bold text-sm transition">
-      <i class="fa-solid fa-ticket md:mr-2"></i><span class="hidden md:inline">ĐỔI VÉ</span>
+      <i class="fa-solid fa-ticket md:mr-2"></i><span class="hidden md:inline">Đổi vé</span>
     </button>
     <button onclick="closeModal()"
       class="px-3 md:px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-red-600 font-bold text-sm transition">
-      <i class="fa-solid fa-xmark md:mr-2"></i><span class="hidden md:inline">ĐÓNG</span>
+      <i class="fa-solid fa-xmark md:mr-2"></i><span class="hidden md:inline">Đóng</span>
     </button>
   </header>
 
@@ -138,11 +137,11 @@
         <p id="drinkHint" class="text-xs text-slate-500 mt-2"></p>
       </div>
 
-      <div id="openError" class="hidden text-sm text-red-400"></div>
+      <div id="openError" class="hidden text-sm text-rose-400"></div>
 
       <button onclick="submitOpen()"
         class="w-full md:w-auto px-10 py-4 rounded-2xl bg-red-600 hover:bg-red-500 font-black tracking-wider transition">
-        <i class="fa-solid fa-door-open mr-2"></i>MỞ BÀN
+        <i class="fa-solid fa-door-open mr-2"></i>Mở bàn
       </button>
     </div>
   </section>
@@ -196,7 +195,7 @@
         <div id="cartTotal" class="flex justify-between text-sm text-slate-300"></div>
         <button id="sendBtn" onclick="sendToKitchen()"
           class="w-full py-3.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:bg-slate-700 disabled:text-slate-500 font-black tracking-wider transition">
-          <i class="fa-solid fa-paper-plane mr-2"></i>GỬI BẾP
+          <i class="fa-solid fa-paper-plane mr-2"></i>Gửi bếp
         </button>
         <p class="hidden lg:block text-[11px] text-slate-500 text-center pt-1"><i class="fa-solid fa-cash-register mr-1"></i>Khách xong bữa, báo Thu ngân để thanh toán</p>
       </div>
@@ -207,26 +206,26 @@
 
 <!-- ================= HỘP MÃ QR CHO KHÁCH ================= -->
 <div id="qrModal" class="hidden fixed inset-0 z-[60] bg-black/85 flex items-center justify-center p-4" onclick="if(event.target===this) closeQrModal()">
-  <div class="bg-white text-slate-900 rounded-3xl w-full max-w-sm p-6 text-center">
-    <p class="text-red-600 font-black tracking-[.3em] text-xs">GYU SACHI</p>
+  <div class="bg-white text-slate-100 rounded-3xl w-full max-w-sm p-6 text-center">
+    <p class="text-red-400 text-xs font-semibold">Gyu Sachi</p>
     <h4 id="qrTitle" class="text-2xl font-black mt-1"></h4>
     <p class="text-sm text-slate-600 mt-1">Quét mã để gọi món tại bàn</p>
     <div id="qrCanvas" class="flex justify-center my-4"></div>
     <p id="qrUrl" class="text-[10px] text-slate-400 break-all"></p>
-    <button onclick="closeQrModal()" class="mt-4 w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-sm">ĐÓNG</button>
+    <button onclick="closeQrModal()" class="mt-4 w-full py-3 rounded-xl bg-slate-900 text-slate-100 font-bold text-sm">Đóng</button>
   </div>
 </div>
 
 <!-- ================= CHUYỂN BÀN / GỘP BÀN ================= -->
 <div id="tblModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4">
   <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
-    <h4 id="tblTitle" class="text-lg font-black text-white"></h4>
+    <h4 id="tblTitle" class="text-lg font-black text-slate-100"></h4>
     <p id="tblDesc" class="text-xs text-slate-400 mt-1"></p>
     <div id="tblList" class="mt-4 space-y-5"></div>
-    <div id="tblError" class="hidden text-sm text-red-400 mt-4"></div>
+    <div id="tblError" class="hidden text-sm text-rose-400 mt-4"></div>
     <div class="flex gap-3 mt-6">
       <button onclick="closeTblModal()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">HUỶ</button>
-      <button onclick="submitTbl()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">XÁC NHẬN</button>
+      <button onclick="submitTbl()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">Xác nhận</button>
     </div>
   </div>
 </div>
@@ -234,7 +233,7 @@
 <!-- ================= HỘP ĐỔI VÉ BUFFET ================= -->
 <div id="changeModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4">
   <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
-    <h4 class="text-lg font-black text-white"><i class="fa-solid fa-ticket mr-2 text-amber-400"></i>Đổi vé buffet</h4>
+    <h4 class="text-lg font-black text-slate-100"><i class="fa-solid fa-ticket mr-2 text-amber-400"></i>Đổi vé buffet</h4>
     <p class="text-xs text-slate-400 mt-1">Món đã gọi vẫn giữ nguyên. Vé mới áp dụng cho cả bàn.</p>
 
     <h5 class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-5 mb-2">Buffet đồ ăn</h5>
@@ -243,11 +242,11 @@
     <h5 class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-5 mb-2">Buffet nước</h5>
     <div id="chgDrink" class="flex flex-wrap gap-3"></div>
 
-    <div id="chgError" class="hidden text-sm text-red-400 mt-4"></div>
+    <div id="chgError" class="hidden text-sm text-rose-400 mt-4"></div>
 
     <div class="flex gap-3 mt-6">
       <button onclick="closeChange()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">HUỶ</button>
-      <button onclick="submitChange()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">XÁC NHẬN ĐỔI</button>
+      <button onclick="submitChange()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">Xác nhận đổi</button>
     </div>
   </div>
 </div>
@@ -256,12 +255,12 @@
 <!-- ================= HỘP CHỌN MÓN CHO COMBO (ví dụ chọn loại lẩu) ================= -->
 <div id="choiceModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4">
   <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6">
-    <h4 id="choiceTitle" class="text-lg font-black text-white"></h4>
+    <h4 id="choiceTitle" class="text-lg font-black text-slate-100"></h4>
     <p class="text-xs text-slate-400 mt-1">Chọn món khách muốn dùng trong combo:</p>
     <div id="choiceBody" class="mt-4 space-y-4"></div>
     <div class="flex gap-3 mt-6">
       <button onclick="closeChoice()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">HUỶ</button>
-      <button onclick="confirmChoice()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">THÊM VÀO GIỎ</button>
+      <button onclick="confirmChoice()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">Thêm vào giỏ</button>
     </div>
   </div>
 </div>
@@ -327,7 +326,7 @@
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-xl text-sm font-bold shadow-xl ' +
-      (ok ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white');
+      (ok ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
   }
@@ -341,7 +340,7 @@
     document.getElementById('side-' + f).classList.add('active');
 
     document.getElementById('floorTitle').textContent =
-      f === 'all' ? 'TẤT CẢ BÀN' : 'BÀN TẦNG ' + f;
+      f === 'all' ? 'Tất cả bàn' : 'Bàn tầng ' + f;
 
     renderTables();
   }
@@ -365,7 +364,7 @@
           : 'border-slate-700 bg-slate-900 hover:border-red-500';
 
         const sub = busy
-          ? `<span class="text-red-300 font-bold">ĐANG DÙNG${t.guests ? ' · ' + t.guests + ' khách' : ''}</span>`
+          ? `<span class="text-red-300 font-bold">Đang dùng${t.guests ? ' · ' + t.guests + ' khách' : ''}</span>`
           : (isVip ? 'VIP' : t.capacity + ' chỗ');
 
         // Đồng hồ 120 phút gọi món (chỉ bàn có buffet, tính từ món đầu tiên)
@@ -377,7 +376,7 @@
         return `
           <button onclick="openTable('${esc(t.id)}')"
             class="table-card rounded-2xl border-2 ${style} p-2.5 md:p-4 text-center">
-            <div class="text-2xl font-black text-white">
+            <div class="text-2xl font-black text-slate-100">
               ${isVip ? '<i class="fa-solid fa-crown text-amber-400 text-base mr-1"></i>' : ''}${esc(t.id)}
             </div>
             <div class="text-xs mt-1 text-slate-400">${sub}</div>
@@ -427,7 +426,7 @@
     document.querySelectorAll('.tm[data-end]').forEach(function(el) {
       const left = Math.round((Number(el.dataset.end) - now) / 1000);
       let cls, txt;
-      if (left <= 0)              { cls = 'text-red-400 font-black';                   txt = 'HẾT GIỜ GỌI MÓN'; }
+      if (left <= 0)              { cls = 'text-rose-400 font-black';                   txt = 'HẾT GIỜ GỌI MÓN'; }
       else if (left <= WARN_SEC)  { cls = 'text-amber-300 font-black animate-pulse';   txt = 'Còn ' + fmtLeft(left); }
       else                        { cls = 'text-emerald-300';                          txt = 'Còn ' + fmtLeft(left); }
       el.classList.remove(...TM_COLORS);
@@ -720,12 +719,18 @@
         ITEM_INDEX[type + ':' + i.id] = Object.assign({ type: type }, i);
         const inCart = cartQtyOf(type, i.id);
 
+        const imgBox = i.image
+          ? `<div class="w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-950 mb-2 border border-slate-800/80"><img src="${esc(i.image)}" alt="${esc(i.name)}" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.remove()"></div>`
+          : '';
         html.push(`
           <button onclick="addToCart('${type}', ${i.id})"
-            class="relative text-left rounded-2xl border ${inCart ? 'border-red-500 bg-red-950/30' : 'border-slate-800 bg-slate-900 hover:border-slate-600'} p-3.5 transition active:scale-95">
-            ${inCart ? `<span class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-red-600 text-xs font-black flex items-center justify-center">${inCart}</span>` : ''}
-            ${i.is_combo ? '<span class="text-[10px] font-black text-amber-400 tracking-widest">COMBO / SET</span>' : ''}
-            <div class="font-bold text-sm text-white leading-snug">${esc(i.name)}</div>
+            class="relative text-left flex flex-col justify-between rounded-2xl border ${inCart ? 'border-red-500 bg-red-950/30' : 'border-slate-800 bg-slate-900 hover:border-slate-600'} p-2.5 sm:p-3 transition active:scale-95">
+            ${inCart ? `<span class="absolute -top-2 -right-2 z-10 w-7 h-7 rounded-full bg-red-600 text-xs font-black flex items-center justify-center shadow-lg">${inCart}</span>` : ''}
+            <div class="w-full">
+              ${imgBox}
+              ${i.is_combo ? '<span class="block text-[10px] font-black text-amber-400 tracking-widest mb-0.5">Combo / set</span>' : ''}
+              <div class="font-bold text-sm text-slate-100 leading-snug">${esc(i.name)}</div>
+            </div>
             ${i.price !== undefined ? `<div class="mt-1.5 text-sm font-black text-amber-400">${money(i.price)}</div>` : ''}
           </button>`);
       });
@@ -816,7 +821,7 @@
       <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
         <div class="flex justify-between gap-2">
           <div class="min-w-0">
-            <div class="font-bold text-sm text-white">${esc(c.name)}</div>
+            <div class="font-bold text-sm text-slate-100">${esc(c.name)}</div>
             ${c.choiceText ? `<div class="text-[11px] text-amber-300">${esc(c.choiceText)}</div>` : ''}
             ${c.price !== undefined ? `<div class="text-[11px] text-slate-400">${money(c.price)}</div>` : ''}
           </div>
@@ -964,8 +969,8 @@
         <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 ${status === 'CANCELLED' ? 'opacity-50' : ''}">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-sm font-bold ${status === 'CANCELLED' ? 'line-through text-slate-500' : 'text-white'}">
-                ${esc(i.name)} <span class="text-amber-400">×${i.qty}</span>${i.source === 'QR' ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-900 text-sky-300 text-[9px] font-black align-middle">KHÁCH QR</span>' : ''}
+              <div class="text-sm font-bold ${status === 'CANCELLED' ? 'line-through text-slate-500' : 'text-slate-100'}">
+                ${esc(i.name)} <span class="text-amber-400">×${i.qty}</span>${i.source === 'QR' ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-900 text-sky-300 text-[9px] font-black align-middle">Khách QR</span>' : ''}
               </div>
               <div class="text-[11px] text-slate-500">
                 ${esc(i.time)}${i.unit_price ? ' · ' + money(i.unit_price * i.qty) : ''}${isCombo ? ' · combo' : ''}
@@ -975,7 +980,7 @@
             ${statusChip(status)}
           </div>
           ${kids}
-          ${canCancel ? `<button onclick="cancelItem(${i.id})" class="mt-2 text-[11px] text-slate-500 hover:text-red-400 underline">Huỷ món</button>` : ''}
+          ${canCancel ? `<button onclick="cancelItem(${i.id})" class="mt-2 text-[11px] text-slate-500 hover:text-rose-400 underline">Huỷ món</button>` : ''}
         </div>`;
     }).join('');
   }
@@ -1198,13 +1203,13 @@
     box.classList.toggle('hidden', !calls.length);
     box.innerHTML = calls.map(c => {
       const bill = c.kind === 'BILL', mins = Math.floor(c.waiting / 60);
-      return `<div class="rounded-2xl p-3 shadow-xl border-2 ${bill ? 'bg-emerald-950 border-emerald-500' : 'bg-amber-950 border-amber-500'} ${c.mine ? 'ring-2 ring-white' : ''}">
+      return `<div class="rounded-2xl p-3 shadow-xl border-2 ${bill ? 'bg-emerald-950 border-emerald-500' : 'bg-amber-950 border-amber-500'} ${c.mine ? 'ring-2 ring-blue-500' : ''}">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="font-black text-sm"><i class="fa-solid ${bill ? 'fa-receipt' : 'fa-bell'} mr-1"></i>Bàn ${esc(c.table_id)} · ${bill ? 'Xin tính tiền' : 'Gọi nhân viên'}</div>
             <div class="text-[11px] text-slate-300">${esc(c.at)} · chờ ${mins} phút${c.staff_name ? ' · ' + (c.mine ? 'bàn của bạn' : esc(c.staff_name)) : ''}</div>
           </div>
-          <button onclick="doneCall(${c.id})" class="shrink-0 px-3 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-black">Đã xử lý</button>
+          <button onclick="doneCall(${c.id})" class="shrink-0 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold">Đã xử lý</button>
         </div></div>`;
     }).join('');
   }

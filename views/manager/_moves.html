@@ -36,7 +36,7 @@
     document.getElementById('mvBody').innerHTML = r.moves.map(m => `
       <tr class="border-t border-slate-800 align-top">
         <td class="px-4 py-2.5 text-slate-400 whitespace-nowrap">${esc(m.at)}</td>
-        <td class="px-4 py-2.5 font-bold text-white">${esc(m.name)}</td>
+        <td class="px-4 py-2.5 font-bold text-slate-100">${esc(m.name)}</td>
         <td class="px-4 py-2.5 font-bold ${col[m.kind] || ''}">${esc(m.label)}</td>
         <td class="px-4 py-2.5 text-right font-bold ${m.qty < 0 ? 'text-red-300' : 'text-emerald-300'} whitespace-nowrap">${m.qty > 0 ? '+' : ''}${fq(m.qty)} ${esc(m.unit)}</td>
         <td class="px-4 py-2.5 text-slate-400">${esc(m.note || '')}</td>

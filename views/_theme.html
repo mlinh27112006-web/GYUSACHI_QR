@@ -1,0 +1,35 @@
+{# Giao diện dùng chung: font, bảng màu Tailwind và file theme.css. Đặt ngay sau thẻ <script src="https://cdn.tailwindcss.com"> #}
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+<script>
+  // Đổi bảng màu Tailwind sang nền trắng + xanh dương: slate = xám xanh nhạt, red = xanh dương thương hiệu, rose = đỏ cảnh báo, amber = cam nâu, emerald = xanh lá.
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Be Vietnam Pro"', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'] },
+        fontWeight: { bold: '600', extrabold: '700', black: '700' },
+        letterSpacing: { wide: '0.01em', wider: '0.02em', widest: '0.03em' },
+        borderRadius: { lg: '0.5rem', xl: '0.75rem', '2xl': '1rem', '3xl': '1.25rem' },
+        boxShadow: {
+          lg: '0 1px 2px rgba(15,23,42,.06), 0 10px 24px -14px rgba(15,23,42,.18)',
+          xl: '0 1px 2px rgba(15,23,42,.06), 0 16px 32px -16px rgba(15,23,42,.22)',
+          '2xl': '0 24px 48px -20px rgba(15,23,42,.3)'
+        },
+        colors: {
+          // Giao diện sáng: thang màu được đảo (50 = đậm nhất, 950 = nhạt nhất) để các class cũ như text-slate-100, bg-slate-900 vẫn đúng nghĩa.
+          slate: { 50:'#0b1220', 100:'#0f172a', 200:'#1e293b', 300:'#334155', 400:'#475569', 500:'#64748b', 600:'#94a3b8', 700:'#cbd5e1', 800:'#dde5f0', 900:'#fbfcfe', 950:'#edf2f9' },
+          red:   { 50:'#0f1b3d', 100:'#172554', 200:'#1e3a8a', 300:'#1e40af', 400:'#1d4ed8', 500:'#1d4ed8', 600:'#2563eb', 700:'#93c5fd', 800:'#bfdbfe', 900:'#dbeafe', 950:'#eff6ff' },
+          rose:  { 50:'#450a0a', 100:'#7f1d1d', 200:'#7f1d1d', 300:'#991b1b', 400:'#b91c1c', 500:'#b91c1c', 600:'#dc2626', 700:'#fca5a5', 800:'#fecaca', 900:'#fee2e2', 950:'#fef2f2' },
+          amber: { 50:'#451a03', 100:'#451a03', 200:'#78350f', 300:'#92400e', 400:'#b45309', 500:'#b45309', 600:'#d97706', 700:'#fcd34d', 800:'#fde68a', 900:'#fef3c7', 950:'#fffbeb' },
+          emerald:{ 50:'#022c22', 100:'#064e3b', 200:'#064e3b', 300:'#065f46', 400:'#047857', 500:'#047857', 600:'#059669', 700:'#6ee7b7', 800:'#a7f3d0', 900:'#d1fae5', 950:'#ecfdf5' },
+          sky:   { 50:'#082f49', 100:'#0c4a6e', 200:'#0c4a6e', 300:'#075985', 400:'#0369a1', 500:'#0369a1', 600:'#0284c7', 700:'#7dd3fc', 800:'#bae6fd', 900:'#e0f2fe', 950:'#f0f9ff' },
+          violet:{ 50:'#2e1065', 100:'#4c1d95', 200:'#4c1d95', 300:'#5b21b6', 400:'#6d28d9', 500:'#6d28d9', 600:'#7c3aed', 700:'#c4b5fd', 800:'#ddd6fe', 900:'#ede9fe', 950:'#f5f3ff' }
+        }
+      }
+    }
+  };
+</script>
