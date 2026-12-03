@@ -79,7 +79,7 @@ def current_staff():
     row = None
     sid = session.get('staff')
     if sid:
-        row = query("SELECT id, name, role FROM staffs WHERE id = %s AND is_active AND role NOT IN ('Chủ', 'Admin')",
+        row = query("SELECT id, name, role, avatar FROM staffs WHERE id = %s AND is_active AND role NOT IN ('Chủ', 'Admin')",
                     (sid,), one=True)
     if not row:
         session.pop('staff', None)

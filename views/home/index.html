@@ -1,28 +1,18 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>GYU SACHI - Nhà Hàng Nướng Nhật</title>
-
-  <!-- Tailwind -->
   <script src="https://cdn.tailwindcss.com"></script>
   {% include '_theme.html' %}
-
-  <!-- Font Awesome -->
-  <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
 
   <main class="flex-1 w-full max-w-3xl mx-auto px-5 py-12 md:py-20">
 
-    <!-- ========== 1. CHỌN BỘ PHẬN ========== -->
     <div id="view-login">
-
       <header class="flex flex-col items-center text-center mb-10">
         <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="Gyu Sachi" class="w-20 h-20 md:w-24 md:h-24 object-contain">
         <p id="greeting" class="mt-6 text-sm text-slate-400">Xin chào</p>
@@ -30,7 +20,6 @@
       </header>
 
       <div class="max-w-lg mx-auto bg-slate-900 border border-slate-800 rounded-2xl divide-y divide-slate-800 overflow-hidden">
-
         <button type="button" onclick="location.href='/quanli'" class="role-card w-full flex items-center gap-4 px-5 py-4 text-left">
           <span class="role-icon w-11 h-11 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center text-lg shrink-0">
             <i class="fa-solid fa-user-shield"></i>
@@ -63,24 +52,17 @@
           </span>
           <i class="fa-solid fa-chevron-right text-xs text-slate-600"></i>
         </button>
-
       </div>
     </div>
 
-
-    <!-- ========== 2. PHỤC VỤ HAY BẾP ========== -->
     <div id="view-staff-choice" class="hidden">
-
       <button type="button" onclick="backToLogin()" class="text-slate-400 hover:text-slate-100 flex items-center gap-2 text-sm font-medium mb-8">
         <i class="fa-solid fa-arrow-left text-xs"></i> Quay lại
       </button>
-
       <header class="text-center mb-8">
         <h2 class="text-2xl font-semibold tracking-tight">Bạn làm ở khu vực nào?</h2>
       </header>
-
       <div class="max-w-lg mx-auto bg-slate-900 border border-slate-800 rounded-2xl divide-y divide-slate-800 overflow-hidden">
-
         <button type="button" onclick="switchView('view-staff-list')" class="role-card w-full flex items-center gap-4 px-5 py-4 text-left">
           <span class="role-icon w-11 h-11 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center text-lg shrink-0">
             <i class="fa-solid fa-clipboard-user"></i>
@@ -102,23 +84,17 @@
           </span>
           <i class="fa-solid fa-chevron-right text-xs text-slate-600"></i>
         </button>
-
       </div>
     </div>
 
-
-    <!-- ========== 3. DANH SÁCH NHÂN VIÊN ========== -->
     <div id="view-staff-list" class="hidden">
-
       <button type="button" onclick="switchView('view-staff-choice')" class="text-slate-400 hover:text-slate-100 flex items-center gap-2 text-sm font-medium mb-8">
         <i class="fa-solid fa-arrow-left text-xs"></i> Quay lại
       </button>
-
       <header class="text-center mb-8">
         <h2 class="text-2xl font-semibold tracking-tight">Chọn tên của bạn</h2>
         <p class="text-slate-400 text-sm mt-1">Sau đó nhập mã PIN để vào ca</p>
       </header>
-
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 md:gap-4 max-w-2xl mx-auto">
         {% for s in staffs %}
         <button type="button" onclick="openPinModal('{{ s.name }}', '{{ s.id }}')"
@@ -136,19 +112,14 @@
       </div>
     </div>
 
-
-    <!-- ========== 4. TRẠM BẾP ========== -->
     <div id="view-kitchen-stations" class="hidden">
-
       <button type="button" onclick="switchView('view-staff-choice')" class="text-slate-400 hover:text-slate-100 flex items-center gap-2 text-sm font-medium mb-8">
         <i class="fa-solid fa-arrow-left text-xs"></i> Quay lại
       </button>
-
       <header class="text-center mb-8">
         <h2 class="text-2xl font-semibold tracking-tight">Chọn trạm bếp</h2>
         <p class="text-slate-400 text-sm mt-1">Mở màn hình nhận món của trạm bạn đang trực</p>
       </header>
-
       <div class="flex flex-wrap justify-center gap-3 md:gap-4 max-w-2xl mx-auto">
         {% for st in stations %}
         <button type="button" onclick="openPinModal('{{ st.name }}', '{{ st.id }}')"
@@ -170,11 +141,8 @@
     Gyu Sachi · Hệ thống quản lí nhà hàng
   </footer>
 
-
-  <!-- ========== POPUP NHẬP PIN ========== -->
   <div id="pinModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl">
-
       <h3 id="pinModalTitle" class="text-lg font-semibold text-slate-100"></h3>
       <p class="text-sm text-slate-400 mt-1 mb-5">Nhập mã PIN để vào ca</p>
 
@@ -187,8 +155,8 @@
           class="w-1/2 py-2.5 rounded-xl border border-slate-700 text-sm font-medium text-slate-300 hover:bg-slate-800 transition">
           Huỷ
         </button>
-        <button type="button" onclick="handleLoginSuccess()"
-          class="w-1/2 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-semibold transition">
+        <button id="btnVaoCa" type="button" onclick="handleLoginSuccess()"
+          class="w-1/2 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white text-sm font-semibold transition">
           Vào ca
         </button>
       </div>
@@ -196,18 +164,13 @@
   </div>
 
   <script>
-    // Lời chào theo giờ trong ngày
     (function () {
       var h = new Date().getHours();
       var g = h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
       var el = document.getElementById('greeting');
       if (el) el.textContent = g;
     })();
-  </script>
 
-<script>
-
-    // Các màn hình: 3 ô đăng nhập -> chọn phục vụ/bếp -> danh sách nhân viên / trạm bếp
     function switchView(viewId) {
       ['view-login', 'view-staff-choice', 'view-staff-list', 'view-kitchen-stations'].forEach(function (v) {
         const el = document.getElementById(v);
@@ -220,7 +183,6 @@
 
     function backToLogin() { switchView('view-login'); }
 
-    // Các trang nội bộ (phục vụ, bếp, thu ngân, quản lí) quay về "/#staff-choice" để chọn lại bộ phận
     function applyHash() {
       if (location.hash === '#staff-choice') switchView('view-staff-choice');
       else if (location.hash === '#staff-login') switchView('view-login');
@@ -229,107 +191,63 @@
     window.addEventListener('DOMContentLoaded', applyHash);
     window.addEventListener('hashchange', applyHash);
 
-    // =========================================================
-    // POPUP PIN
-    // =========================================================
     let selectedStaffId = null;
 
-
     function openPinModal(title, id) {
-
       selectedStaffId = id;
-
       document.getElementById('pinModalTitle').innerText = title;
-
       document.getElementById('pinInput').value = '';
-
       document.getElementById('pinModal').classList.remove('hidden');
-
       setTimeout(function() {
-
         document.getElementById('pinInput').focus();
-
       }, 100);
-
     }
-
-
 
     function closePinModal() {
-
       document.getElementById('pinModal').classList.add('hidden');
-
     }
 
-
-
-    // =========================================================
-    // XÁC THỰC PIN
-    // =========================================================
-
+    let isLoggingIn = false;
     async function handleLoginSuccess() {
-
+      if (isLoggingIn) return;
       const pin = document.getElementById('pinInput').value;
-
-
       if (!pin) {
-
         alert('Vui lòng nhập mã PIN!');
-
         return;
-
       }
 
+      const btn = document.getElementById('btnVaoCa');
+      isLoggingIn = true;
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang vào ca...';
 
       try {
-
         const response = await fetch('/api/verify-pin', {
-
           method: 'POST',
-
-          headers: {
-            'Content-Type': 'application/json'
-          },
-
-          body: JSON.stringify({
-            id: selectedStaffId,
-            pin: pin
-          })
-
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: selectedStaffId, pin: pin })
         });
-
-
         const data = await response.json();
 
         if (data.success) {
-
           closePinModal();
-
           if (data.redirect) {
             window.location.href = data.redirect;
-          } else {
-            alert(data.message);
+            return;
           }
-
-        } else {
-
           alert(data.message);
-
+        } else {
+          alert(data.message);
         }
-
-
       } catch (error) {
-
         console.error(error);
-
         alert('Không thể kết nối đến máy chủ!');
-
+      } finally {
+        isLoggingIn = false;
+        btn.disabled = false;
+        btn.textContent = 'Vào ca';
       }
-
     }
-
   </script>
-
 </body>
-
 </html>

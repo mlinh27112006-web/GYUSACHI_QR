@@ -27,19 +27,13 @@ bp = Blueprint('staff', __name__)
 @bp.route('/phucvu')
 def phucvu():
     staff_id = request.args.get('staff')
-
-    staff = query(
-        "SELECT id, name, role, avatar FROM staffs WHERE id = %s",
-        (staff_id,), one=True
-    )
-
     st = current_staff()
-    if not staff or not st or st['id'] != staff['id']:
+    if not st or (staff_id and st['id'] != staff_id):
         return redirect(url_for('auth.home'))
 
     return render_template(
         'staff/phucvu.html',
-        staff=dict(staff),
+        staff=st,
         tables=get_tables()
     )
 
@@ -78,15 +72,41 @@ def api_packages():
     return jsonify({"food": food, "drink": drink, "today": today})
 
 
+_IMAGE_COL_CHECKED = False
+
+
+def _ensure_image_columns():
+    global _IMAGE_COL_CHECKED
+    if _IMAGE_COL_CHECKED:
+        return
+    try:
+        with transaction() as cur:
+            cur.execute("ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS image VARCHAR(255)")
+            cur.execute("ALTER TABLE alacarte_items ADD COLUMN IF NOT EXISTS image VARCHAR(255)")
+        _IMAGE_COL_CHECKED = True
+    except Exception:
+        pass
+
+
 @bp.route('/api/menu/package/<int:package_id>')
 def api_menu_package(package_id):
-    rows = query("""
-        SELECT m.id, m.name, m.category, m.image
-        FROM package_items pi
-        JOIN menu_items m ON m.id = pi.menu_item_id
-        WHERE pi.package_id = %s AND m.is_active
-        ORDER BY m.id
-    """, (package_id,))
+    _ensure_image_columns()
+    try:
+        rows = query("""
+            SELECT m.id, m.name, m.category, m.image
+            FROM package_items pi
+            JOIN menu_items m ON m.id = pi.menu_item_id
+            WHERE pi.package_id = %s AND m.is_active
+            ORDER BY m.id
+        """, (package_id,))
+    except Exception:
+        rows = query("""
+            SELECT m.id, m.name, m.category, NULL AS image
+            FROM package_items pi
+            JOIN menu_items m ON m.id = pi.menu_item_id
+            WHERE pi.package_id = %s AND m.is_active
+            ORDER BY m.id
+        """, (package_id,))
     items = []
     for r in rows:
         d = dict(r)
@@ -97,10 +117,18 @@ def api_menu_package(package_id):
 
 @bp.route('/api/menu/alacarte')
 def api_menu_alacarte():
-    rows = [dict(r) for r in query("""
-        SELECT id, name, category, price::int AS price, image
-        FROM alacarte_items WHERE is_active {drink_only} ORDER BY id
-    """.format(drink_only="AND station_code = 'ST01'" if request.args.get('drinks') else ''))]
+    _ensure_image_columns()
+    drink_only = "AND station_code = 'ST01'" if request.args.get('drinks') else ''
+    try:
+        rows = [dict(r) for r in query(f"""
+            SELECT id, name, category, price::int AS price, image
+            FROM alacarte_items WHERE is_active {drink_only} ORDER BY id
+        """)]
+    except Exception:
+        rows = [dict(r) for r in query(f"""
+            SELECT id, name, category, price::int AS price, NULL AS image
+            FROM alacarte_items WHERE is_active {drink_only} ORDER BY id
+        """)]
 
     parts_by_combo = {}
     for p in query("""

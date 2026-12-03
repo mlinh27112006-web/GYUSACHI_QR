@@ -6,7 +6,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 <script>
-  // Đổi bảng màu Tailwind sang nền trắng + xanh dương: slate = xám xanh nhạt, red = xanh dương thương hiệu, rose = đỏ cảnh báo, amber = cam nâu, emerald = xanh lá.
   tailwind.config = {
     theme: {
       extend: {
@@ -20,7 +19,6 @@
           '2xl': '0 24px 48px -20px rgba(15,23,42,.3)'
         },
         colors: {
-          // Giao diện sáng: thang màu được đảo (50 = đậm nhất, 950 = nhạt nhất) để các class cũ như text-slate-100, bg-slate-900 vẫn đúng nghĩa.
           slate: { 50:'#0b1220', 100:'#0f172a', 200:'#1e293b', 300:'#334155', 400:'#475569', 500:'#64748b', 600:'#94a3b8', 700:'#cbd5e1', 800:'#dde5f0', 900:'#fbfcfe', 950:'#edf2f9' },
           red:   { 50:'#0f1b3d', 100:'#172554', 200:'#1e3a8a', 300:'#1e40af', 400:'#1d4ed8', 500:'#1d4ed8', 600:'#2563eb', 700:'#93c5fd', 800:'#bfdbfe', 900:'#dbeafe', 950:'#eff6ff' },
           rose:  { 50:'#450a0a', 100:'#7f1d1d', 200:'#7f1d1d', 300:'#991b1b', 400:'#b91c1c', 500:'#b91c1c', 600:'#dc2626', 700:'#fca5a5', 800:'#fecaca', 900:'#fee2e2', 950:'#fef2f2' },

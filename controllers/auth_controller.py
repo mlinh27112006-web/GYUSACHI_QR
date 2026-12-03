@@ -33,13 +33,17 @@ def verify_pin():
     if left:
         return jsonify({"success": False, "message": lock_message(left)}), 429
 
+    staff = None
+    station = None
     try:
-        staff = query("SELECT id, name, pin FROM staffs WHERE id = %s AND is_active AND role NOT IN ('Chủ', 'Admin')", (code,), one=True)
-        if staff and not pin_check(staff['pin'], entered_pin):
-            staff = None
-        station = query("SELECT id, name, pin FROM stations WHERE id = %s", (code,), one=True)
-        if station and not pin_check(station['pin'], entered_pin):
-            station = None
+        row = query("SELECT id, name, pin FROM staffs WHERE id = %s AND is_active AND role NOT IN ('Chủ', 'Admin')", (code,), one=True)
+        if row:
+            if pin_check(row['pin'], entered_pin):
+                staff = row
+        else:
+            st_row = query("SELECT id, name, pin FROM stations WHERE id = %s", (code,), one=True)
+            if st_row and pin_check(st_row['pin'], entered_pin):
+                station = st_row
     except Exception as e:
         print("Lỗi database:", e)
         return jsonify({

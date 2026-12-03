@@ -13,6 +13,12 @@ bp = Blueprint('menu', __name__)
 
 @bp.route('/api/manager/menu')
 def api_manager_menu():
+    try:
+        with transaction() as cur:
+            cur.execute("ALTER TABLE menu_items ADD COLUMN IF NOT EXISTS image VARCHAR(255)")
+            cur.execute("ALTER TABLE alacarte_items ADD COLUMN IF NOT EXISTS image VARCHAR(255)")
+    except Exception:
+        pass
     ala = query("""
         SELECT a.id, a.name, a.category, a.station_code AS station, a.price::int AS price, a.is_active, a.image,
                EXISTS (SELECT 1 FROM combo_details c WHERE c.combo_id = a.id) AS is_combo
