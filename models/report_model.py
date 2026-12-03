@@ -5,7 +5,7 @@ Mô tả: Hỗ trợ báo cáo: điều kiện hoá đơn đã thanh toán, doan
 from core.db import query
 
 
-PAID = "o.status = 'CLOSED' AND o.paid_at IS NOT NULL AND o.voided_at IS NULL"   # hoá đơn đã thanh toán và chưa bị huỷ
+PAID = "o.status = 'CLOSED' AND o.paid_at IS NOT NULL AND o.voided_at IS NULL"
 
 
 def daily_series(d_from, d_to):
@@ -27,7 +27,7 @@ class SafeCsv:
     def writerow(self, row):
         def safe(c):
             if isinstance(c, str) and c.lstrip(' \t\r\n\x00\x0b\x0c')[:1] in ('=', '+', '-', '@'):
-                return "'" + c                      # cả trường hợp có khoảng trắng đứng trước công thức
+                return "'" + c
             if isinstance(c, str) and c[:1] in ('\t', '\r'):
                 return "'" + c
             return c

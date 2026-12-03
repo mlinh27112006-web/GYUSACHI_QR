@@ -1,13 +1,5 @@
 """Người phụ trách: Mai Linh
 Mô tả: Băm các PIN cũ còn lưu dạng chữ (chạy một lần).
-
-Chuyển toàn bộ PIN đang lưu dạng chữ (nhân viên + trạm bếp) sang dạng băm.
-
-Chạy MỘT LẦN sau khi nạp SQL/21_thanh_toan_nhieu_lan.sql (nó đã đổi cột PIN sang TEXT):
-    python hash_pins.py
-
-An toàn khi chạy lại: PIN đã băm sẽ được bỏ qua. PIN dùng để đăng nhập vẫn giữ nguyên (1111, 2222...).
-Dùng cùng cấu hình database với app (biến môi trường DB_PASSWORD / DATABASE_URL như config.py).
 """
 from werkzeug.security import generate_password_hash
 

@@ -6,7 +6,7 @@ from flask import request, jsonify, Blueprint
 
 from core.audit import audit
 from core.db import query, transaction
-from core.helpers import CATEGORY_ORDER, OrderError, clean_name, fail, vnd
+from core.helpers import CATEGORY_ORDER, OrderError, clean_name, fail, normalize_dish_image, vnd
 
 bp = Blueprint('menu', __name__)
 
@@ -14,25 +14,26 @@ bp = Blueprint('menu', __name__)
 @bp.route('/api/manager/menu')
 def api_manager_menu():
     ala = query("""
-        SELECT a.id, a.name, a.category, a.station_code AS station, a.price::int AS price, a.is_active,
+        SELECT a.id, a.name, a.category, a.station_code AS station, a.price::int AS price, a.is_active, a.image,
                EXISTS (SELECT 1 FROM combo_details c WHERE c.combo_id = a.id) AS is_combo
         FROM alacarte_items a ORDER BY a.id""")
     buffet = query("""
-        SELECT m.id, m.name, m.category, m.station_id AS station, m.is_active, MIN(p.price)::int AS from_price
+        SELECT m.id, m.name, m.category, m.station_id AS station, m.is_active, m.image, MIN(p.price)::int AS from_price
         FROM menu_items m
         LEFT JOIN package_items pi ON pi.menu_item_id = m.id
         LEFT JOIN packages p ON p.id = pi.package_id
         GROUP BY m.id ORDER BY m.id""")
     stations = query("SELECT id, name FROM stations ORDER BY id")
     packages = query("SELECT id, name, price FROM packages ORDER BY price")
-    return jsonify({"alacarte": [dict(r) for r in ala], "buffet": [dict(r) for r in buffet],
+    ala_list = [{**dict(r), "image": normalize_dish_image(r.get("image"))} for r in ala]
+    buf_list = [{**dict(r), "image": normalize_dish_image(r.get("image"))} for r in buffet]
+    return jsonify({"alacarte": ala_list, "buffet": buf_list,
                     "category_order": CATEGORY_ORDER,
                     "stations": [dict(r) for r in stations], "packages": [dict(r) for r in packages]})
 
 
 @bp.route('/api/manager/alacarte/new', methods=['POST'])
 def api_manager_alacarte_new():
-    """Thêm món gọi lẻ / nước mới."""
     data = request.get_json() or {}
     try:
         name = clean_name(data.get('name'), 255)
@@ -51,9 +52,10 @@ def api_manager_alacarte_new():
             cur.execute("SELECT id FROM alacarte_items WHERE LOWER(name) = LOWER(%s)", (name,))
             if cur.fetchone():
                 raise OrderError("Đã có món tên này trong thực đơn gọi lẻ.")
-            cur.execute("""INSERT INTO alacarte_items (name, category, station_code, price)
-                           VALUES (%s, %s, %s, %s) RETURNING id""",
-                        (name, category, data.get('station_code'), price))
+            image = str(data.get('image') or '').strip()[:255] or None
+            cur.execute("""INSERT INTO alacarte_items (name, category, station_code, price, image)
+                           VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+                        (name, category, data.get('station_code'), price, image))
             new_id = cur.fetchone()['id']
     except OrderError as e:
         return fail(str(e))
@@ -62,7 +64,6 @@ def api_manager_alacarte_new():
 
 @bp.route('/api/manager/menu-item/new', methods=['POST'])
 def api_manager_menu_item_new():
-    """Thêm món buffet mới và gắn vào các gói được chọn."""
     data = request.get_json() or {}
     try:
         name = clean_name(data.get('name'), 150)
@@ -85,9 +86,10 @@ def api_manager_menu_item_new():
             cur.execute("SELECT id FROM menu_items WHERE LOWER(name) = LOWER(%s)", (name,))
             if cur.fetchone():
                 raise OrderError("Đã có món buffet tên này.")
-            cur.execute("""INSERT INTO menu_items (name, category, station_id)
-                           VALUES (%s, %s, %s) RETURNING id""",
-                        (name, category, data.get('station_id')))
+            image = str(data.get('image') or '').strip()[:255] or None
+            cur.execute("""INSERT INTO menu_items (name, category, station_id, image)
+                           VALUES (%s, %s, %s, %s) RETURNING id""",
+                        (name, category, data.get('station_id'), image))
             new_id = cur.fetchone()['id']
             for pid in package_ids:
                 cur.execute("INSERT INTO package_items (package_id, menu_item_id) VALUES (%s, %s)",
@@ -146,13 +148,18 @@ def api_manager_alacarte(item_id):
                     sets.append("price = %s"); params.append(price)
                     changes.append(f"giá {vnd(old['price'])} → {vnd(price)}")
 
+            if 'image' in data:
+                img = str(data['image'] or '').strip()[:255] or None
+                sets.append("image = %s"); params.append(img)
+                changes.append("cập nhật ảnh")
+
             if 'is_active' in data and bool(data['is_active']) != old['is_active']:
                 sets.append("is_active = %s"); params.append(bool(data['is_active']))
                 changes.append("bán lại" if data['is_active'] else "tắt (hết hàng)")
 
             if not sets:
-                if changes or any(k in data for k in ('name', 'category', 'station_code', 'price', 'is_active')):
-                    return jsonify({"success": True})       # không có gì thay đổi
+                if changes or any(k in data for k in ('name', 'category', 'station_code', 'price', 'is_active', 'image')):
+                    return jsonify({"success": True})
                 raise OrderError("Không có gì để cập nhật.")
             cur.execute(f"UPDATE alacarte_items SET {', '.join(sets)} WHERE id = %s", (*params, item_id))
     except OrderError as e:
@@ -171,7 +178,7 @@ def api_manager_alacarte_delete(item_id):
         cur.execute("SELECT 1 FROM order_items WHERE name = %s LIMIT 1", (a['name'],))
         if cur.fetchone():
             return fail("Món này đã có lịch sử gọi nên không xoá được (xoá sẽ làm sai báo cáo). Hãy bấm TẮT để ẩn món.")
-        cur.execute("DELETE FROM alacarte_items WHERE id = %s", (item_id,))      # combo_details tự xoá theo
+        cur.execute("DELETE FROM alacarte_items WHERE id = %s", (item_id,))
     audit('Xoá món gọi lẻ', a['name'])
     return jsonify({"success": True})
 
@@ -211,12 +218,17 @@ def api_manager_menu_item(item_id):
                 sets.append("station_id = %s"); params.append(data['station_id'])
                 changes.append(f"trạm {old['station_id']} → {data['station_id']}")
 
+            if 'image' in data:
+                img = str(data['image'] or '').strip()[:255] or None
+                sets.append("image = %s"); params.append(img)
+                changes.append("cập nhật ảnh")
+
             if 'is_active' in data and bool(data['is_active']) != old['is_active']:
                 sets.append("is_active = %s"); params.append(bool(data['is_active']))
                 changes.append("bán lại" if data['is_active'] else "tắt (hết nguyên liệu)")
 
             if not sets:
-                if any(k in data for k in ('name', 'category', 'station_id', 'is_active')):
+                if any(k in data for k in ('name', 'category', 'station_id', 'is_active', 'image')):
                     return jsonify({"success": True})
                 raise OrderError("Không có gì để cập nhật.")
             cur.execute(f"UPDATE menu_items SET {', '.join(sets)} WHERE id = %s", (*params, item_id))
@@ -236,6 +248,6 @@ def api_manager_menu_item_delete(item_id):
         cur.execute("SELECT 1 FROM order_items WHERE menu_item_id = %s LIMIT 1", (item_id,))
         if cur.fetchone():
             return fail("Món này đã có lịch sử gọi nên không xoá được (xoá sẽ làm sai báo cáo). Hãy bấm TẮT để ẩn món.")
-        cur.execute("DELETE FROM menu_items WHERE id = %s", (item_id,))          # package_items tự xoá theo
+        cur.execute("DELETE FROM menu_items WHERE id = %s", (item_id,))
     audit('Xoá món buffet', m['name'])
     return jsonify({"success": True})

@@ -25,7 +25,6 @@ def home():
 
 @bp.route('/api/verify-pin', methods=['POST'])
 def verify_pin():
-
     data = request.get_json() or {}
     code = str(data.get('id', '')).strip()
     entered_pin = str(data.get('pin', '')).strip()
@@ -55,8 +54,8 @@ def verify_pin():
 
     if staff:
         session.permanent = True
-        session.pop('station', None)                # máy này giờ là máy phục vụ, không còn là máy bếp
-        session['staff'] = staff['id']              # nhớ nhân viên đã nhập đúng PIN (để phân biệt với khách quét QR)
+        session.pop('station', None)
+        session['staff'] = staff['id']
         return jsonify({
             "success": True,
             "message": f"Chào mừng {staff['name']} vào ca!",
@@ -66,7 +65,7 @@ def verify_pin():
     if station:
         session.permanent = True
         for k_ in ('staff', 'manager', 'manager_id', 'cashier', 'cashier_id'):
-            session.pop(k_, None)                   # máy bếp không giữ quyền phục vụ/quản lí/thu ngân
+            session.pop(k_, None)
         session['station'] = station['id']
         return jsonify({
             "success": True,
@@ -82,7 +81,7 @@ def verify_pin():
 
 @bp.route('/api/manager/login', methods=['POST'])
 def api_manager_login():
-    """Quản lí đăng nhập bằng PIN 4 số của nhân viên có chức vụ 'Quản lí' (bảng staffs)."""
+    """Quản lí đăng nhập bằng PIN 4 số của nhân viên có chức vụ quản lí/chủ/admin (bảng staffs)."""
     pin = str((request.get_json() or {}).get('pin', '')).strip()
     left = pin_locked('manager')
     if left:

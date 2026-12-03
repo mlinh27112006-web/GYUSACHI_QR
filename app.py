@@ -1,5 +1,5 @@
 """Người phụ trách: Mai Linh
-Mô tả: Điểm vào của ứng dụng. create_app() tạo Flask, gắn kiểm tra quyền, ghi nhật ký, bắt lỗi và đăng ký 9 controller.
+Mô tả: Điểm vào của ứng dụng. create_app() tạo Flask, gắn kiểm tra quyền, ghi nhật ký, bắt lỗi và đăng ký 8 controller.
 Chạy: python app.py
 """
 import os
@@ -30,10 +30,9 @@ def create_app():
     from controllers.cashier_controller import bp as cashier_bp
     from controllers.report_controller import bp as report_bp
     from controllers.menu_controller import bp as menu_bp
-    from controllers.inventory_controller import bp as inventory_bp
     from controllers.admin_controller import bp as admin_bp
     for bp in (auth_bp, staff_bp, customer_bp, kitchen_bp, cashier_bp,
-               report_bp, menu_bp, inventory_bp, admin_bp):
+               report_bp, menu_bp, admin_bp):
         app.register_blueprint(bp)
     return app
 

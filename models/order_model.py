@@ -30,7 +30,6 @@ def order_detail(order_id):
     o = dict(o)
     o['items'] = [dict(i) for i in items]
 
-    # Đồng hồ buffet: tính từ món đầu tiên của bàn (kể cả món sau đó bị huỷ, để không "reset" giờ bằng cách huỷ món)
     first = query("SELECT EXTRACT(EPOCH FROM (NOW() - MIN(created_at)))::int AS e "
                   "FROM order_items WHERE order_id = %s", (order_id,), one=True)
     has_buffet = bool(o['package_id'] or o['drink_package_id'])
@@ -40,7 +39,6 @@ def order_detail(order_id):
 
 
 def parse_guests(value):
-    """Đọc số khách (1..60) từ dữ liệu gửi lên. Raise OrderError nếu sai."""
     try:
         guests = int(value)
     except (TypeError, ValueError):
@@ -51,8 +49,6 @@ def parse_guests(value):
 
 
 def open_order_tx(cur, table_id, staff_id, guests, package_id, drink_id):
-    """Mở bàn (tạo đơn OPEN + đánh dấu bàn đang dùng) bên trong 1 transaction có sẵn. Trả về id đơn.
-    Raise OrderError nếu sai."""
     cur.execute("SELECT id FROM dining_tables WHERE id = %s AND is_active FOR UPDATE", (table_id,))
     if not cur.fetchone():
         raise OrderError("Không tìm thấy bàn.")

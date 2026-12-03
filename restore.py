@@ -1,14 +1,5 @@
 """Người phụ trách: Mai Linh
 Mô tả: Nạp database từ thư mục SQL/.
-
-Nạp database từ thư mục SQL/ (hoặc file gyusachi_backup.sql).
-
-CẢNH BÁO: file SQL 01 và 19 XOÁ SẠCH các bảng rồi tạo lại. Chỉ dùng cho database mới/thử nghiệm,
-KHÔNG chạy trên database đang có dữ liệu thật.
-
-Cách dùng (địa chỉ database đọc từ biến môi trường, không ghi trong mã nguồn):
-    PowerShell:  $env:DATABASE_URL = 'postgresql://user:matkhau@host:5432/tendb'
-                 python restore.py --yes-reset-database
 """
 import os
 import sys
@@ -49,7 +40,6 @@ if len(scripts) < 5 and not backup_file.exists():
 if input("Gõ YES để bắt đầu: ").strip() != "YES":
     sys.exit("Đã huỷ.")
 
-# Tất cả file chạy trong MỘT giao dịch: file nào lỗi thì huỷ toàn bộ, không để dở dang.
 conn = psycopg2.connect(DATABASE_URL)
 conn.autocommit = False
 cur = conn.cursor()

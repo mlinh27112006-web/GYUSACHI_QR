@@ -14,6 +14,8 @@ bp = Blueprint('kitchen', __name__)
 @bp.route('/bep')
 def bep():
     station_id = request.args.get('station')
+    if session.get('station') != station_id and not manager_ok():
+        return redirect(url_for('auth.home'))
 
     station = query(
         'SELECT id, name, icon, description AS "desc" FROM stations WHERE id = %s',
@@ -28,7 +30,6 @@ def bep():
 
 @bp.route('/api/kitchen/<station_id>')
 def api_kitchen(station_id):
-    """Các món của 1 trạm: chờ làm, đang làm, và đã xong trong 30 phút gần nhất."""
     if session.get('station') != station_id and not manager_ok():
         return fail("Chưa đăng nhập bếp, hãy nhập PIN trạm.", 401)
     rows = query("""
@@ -51,14 +52,13 @@ def api_kitchen(station_id):
 
 @bp.route('/api/kitchen/item/<int:item_id>/status', methods=['POST'])
 def api_kitchen_status(item_id):
-    """Bếp đổi trạng thái: NEW -> DOING -> DONE (không đi lùi)."""
     data = request.get_json() or {}
     new_status = data.get('status')
     station_id = data.get('station_id')
     if session.get('station') != station_id and not manager_ok():
         return fail("Chưa đăng nhập bếp, hãy nhập PIN trạm.", 401)
 
-    flow = {'DOING': 'NEW', 'DONE': 'DOING'}      # trạng thái mới -> trạng thái trước đó bắt buộc
+    flow = {'DOING': 'NEW', 'DONE': 'DOING'}
     if new_status not in flow:
         return fail("Trạng thái không hợp lệ.")
 
@@ -66,7 +66,7 @@ def api_kitchen_status(item_id):
         cur.execute("SELECT order_id FROM order_items WHERE id = %s", (item_id,))
         it0 = cur.fetchone()
         if it0:
-            cur.execute("SELECT status FROM orders WHERE id = %s FOR UPDATE", (it0['order_id'],))   # cùng thứ tự khoá với thanh toán/huỷ món
+            cur.execute("SELECT status FROM orders WHERE id = %s FOR UPDATE", (it0['order_id'],))
             od0 = cur.fetchone()
             if not od0 or od0['status'] != 'OPEN':
                 return fail("Đơn này đã đóng, không đổi trạng thái món được nữa.", 409)

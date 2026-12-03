@@ -8,7 +8,6 @@ from datetime import datetime, timedelta, timezone
 from flask import request, jsonify
 
 
-# Thứ tự hiển thị các nhóm món (giống thứ tự trong menu giấy)
 CATEGORY_ORDER = [
     'Khai vị', 'Salad', 'Kim chi', 'Thịt nướng', 'Set Thịt Nướng', 'Hải sản nướng',
     'Sushi', 'Sashimi', 'Lẩu', 'Topping lẩu', 'Cơm', 'Pizza', 'Mì', 'Món ăn thêm', 'Soup',
@@ -16,17 +15,10 @@ CATEGORY_ORDER = [
     'Soda', 'Nước trái cây', 'Cocktail', 'Trà', 'Nước ngọt', 'Rượu', 'Bia', 'Thức uống',
 ]
 
-
-FOOD_PACKAGE_MIN_PRICE = 150000     # từ 150K trở lên là buffet đồ ăn, dưới là buffet nước
-
-
-BUFFET_MINUTES = 120                # thời gian gọi món buffet, tính từ món đầu tiên của bàn
-
-
-BUFFET_WARN_MINUTES = 15            # báo sắp hết giờ khi còn ngần này phút
-
-
-DESSERT_CATEGORY = 'Tráng miệng'    # hết giờ thì khách (qua QR) chỉ còn gọi được nhóm này
+FOOD_PACKAGE_MIN_PRICE = 150000
+BUFFET_MINUTES = 120
+BUFFET_WARN_MINUTES = 15
+DESSERT_CATEGORY = 'Tráng miệng'
 
 
 def group_by_category(rows):
@@ -42,11 +34,10 @@ def group_by_category(rows):
             for name in sorted(groups, key=sort_key)]
 
 
-VN_TZ = timezone(timedelta(hours=7))      # giờ Việt Nam (máy chủ Render chạy giờ UTC; VN không có giờ mùa hè)
+VN_TZ = timezone(timedelta(hours=7))
 
 
 def vn_now():
-    """Giờ hiện tại ở Việt Nam (không kèm múi giờ). Dùng hàm này để so sánh ngày/giờ (ví dụ gói buffet chỉ áp dụng một số thứ trong tuần)."""
     return datetime.now(VN_TZ).replace(tzinfo=None)
 
 
@@ -77,7 +68,6 @@ def date_range():
 
 
 def clean_name(v, limit):
-    """Tên món: bỏ khoảng trắng thừa, không được rỗng."""
     v = ' '.join(str(v or '').split())
     if not v:
         raise OrderError("Hãy nhập tên.")
@@ -91,7 +81,6 @@ def vnd(n):
 
 
 def parse_days(text):
-    """'1,2,3' -> [1,2,3]; bỏ qua phần tử sai (không gây lỗi 500), chỉ nhận thứ 1..7."""
     out = []
     for x in str(text or '').split(','):
         x = x.strip()
@@ -101,7 +90,6 @@ def parse_days(text):
 
 
 def num(v, field, minimum=0, maximum=10_000_000):
-    """Đọc số (cho phép dấu phẩy thập phân kiểu Việt Nam)."""
     try:
         x = float(str(v).strip().replace(',', '.'))
     except (TypeError, ValueError):
@@ -119,12 +107,25 @@ def parse_day(s):
 
 
 def lan_ip():
-    """Địa chỉ IP của máy trong mạng nội bộ (wifi) - để điện thoại cùng wifi quét QR vào được."""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
-        s.connect(('10.255.255.255', 1))          # không gửi gói tin nào, chỉ để hệ điều hành chọn card mạng
+        s.connect(('10.255.255.255', 1))
         return s.getsockname()[0]
     except OSError:
         return '127.0.0.1'
     finally:
         s.close()
+
+
+def normalize_dish_image(val):
+    """Chuẩn hoá đường dẫn ảnh món ăn để luôn load được từ /static/."""
+    s = str(val or '').strip()
+    if not s:
+        return None
+    if s.startswith(('http://', 'https://', 'data:', '/')):
+        return s
+    if s.startswith('static/'):
+        return '/' + s
+    if '/' not in s:
+        return '/static/images/dishes/' + s
+    return '/' + s.lstrip('/')

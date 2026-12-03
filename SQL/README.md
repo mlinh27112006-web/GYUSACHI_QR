@@ -1,6 +1,6 @@
 # Thứ tự chạy các file SQL
 
-Tạo một database trống (ví dụ `Gyusachi-qr`) rồi chạy lần lượt từ 01 đến 23. Mỗi file dựa trên bảng/dữ liệu của file trước.
+Tạo một database trống (ví dụ `Gyusachi-qr`) rồi chạy lần lượt từ 01 đến 24. Mỗi file dựa trên bảng/dữ liệu của file trước.
 
 | File | Nội dung |
 | --- | --- |
@@ -22,6 +22,7 @@ Tạo một database trống (ví dụ `Gyusachi-qr`) rồi chạy lần lượt
 | 21_thanh_toan_nhieu_lan | Bảng `order_payments` (nhiều hình thức thanh toán) |
 | 22_bo_dat_ban | Tuỳ chọn: xoá bảng `reservations` (không khôi phục được) |
 | 23_tai_khoan_chu_admin | Hai tài khoản Chủ và Admin |
+| 24_anh_mon_an | Bổ sung món thiếu trên menu & gắn ảnh từng món ăn |
 
 Sau khi nạp xong, chạy một lần `python hash_pins.py` để băm các mã PIN.
 

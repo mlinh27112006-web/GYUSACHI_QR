@@ -17,7 +17,6 @@ def is_holiday(d):
 
 
 def promo_auto(opened_at):
-    """Ưu đãi "đi 4 tính 3" có áp dụng cho bàn mở lúc opened_at không? -> (True/False, lý do)."""
     if isinstance(opened_at, str):
         opened_at = datetime.fromisoformat(opened_at)
     if is_holiday(opened_at.date()):
@@ -26,13 +25,11 @@ def promo_auto(opened_at):
     promo = f"đi {st['group_size']} tính {st['group_size'] - 1}"
     if opened_at.hour < st['lunch_end_hour']:
         return True, f"Buffet trưa - {promo}"
-    if opened_at.weekday() in st['dinner_days']:         # 0 = thứ 2 ... 6 = chủ nhật
+    if opened_at.weekday() in st['dinner_days']:
         return True, f"Buffet tối {days_label(st['dinner_days'])} - {promo}"
     return False, f"Buffet tối ngoài {days_label(st['dinner_days'])} không áp dụng {promo}"
 
 
-# Các mốc ưu đãi trên thẻ tích điểm (GIFT VOUCHER). Mỗi lần chỉ áp dụng 1 mốc,
-# và không dùng chung với "đi 4 tính 3" (thẻ ghi: áp dụng 1 trong 2 chương trình, không áp dụng ngày Lễ/Tết).
 VOUCHERS = [
     {"code": "P5",    "label": "Giảm 5%",                  "kind": "PERCENT", "value": 5},
     {"code": "GIFT2", "label": "Free 2 ly nước dưới 32k",  "kind": "GIFT",    "value": 2},
@@ -43,19 +40,12 @@ VOUCHERS = [
     {"code": "T20",   "label": "Vé buffet off 20%",        "kind": "TICKET",  "value": 20},
 ]
 
-
 VOUCHER_MAP = {v['code']: v for v in VOUCHERS}
-
-
-GIFT_DRINK_STATION = 'ST01'      # Quầy Pha Chế
-
-
-GIFT_DRINK_MAX_PRICE = 32000     # "dưới 32k"
+GIFT_DRINK_STATION = 'ST01'
+GIFT_DRINK_MAX_PRICE = 32000
 
 
 def compute_bill(o, items, guests=None, promo=None, voucher=None):
-    """Tính hoá đơn. o: dòng đơn (có created_at dạng datetime), items: các dòng order_items.
-    promo: None = tự động theo giờ/ngày, True = ép áp dụng, False = ép bỏ."""
     guests = int(guests or o['guests'] or 1)
     food_price = int(o['package_price'] or 0)
     drink_price = int(o['drink_price'] or 0)
@@ -77,7 +67,6 @@ def compute_bill(o, items, guests=None, promo=None, voucher=None):
     free = guests // st['group_size'] if (apply and food_price) else 0
     discount = free * food_price
 
-    # VAT tính trên 1 đơn vị (vé buffet / nước / từng món) rồi nhân số lượng
     unit_vat = lambda price: int(round(price * vat_rate))
     food_vat = unit_vat(food_price) * guests
     drink_vat = unit_vat(drink_price) * guests
@@ -89,7 +78,6 @@ def compute_bill(o, items, guests=None, promo=None, voucher=None):
     subtotal = food_amount + drink_amount + extra_amount
     vat_full = food_vat + drink_vat + sum(l['vat'] for l in lines)
 
-    # ---- mốc thẻ tích điểm ----
     v = VOUCHER_MAP.get(voucher) if voucher else None
     voucher_error = None
     voucher_label = None
@@ -114,7 +102,7 @@ def compute_bill(o, items, guests=None, promo=None, voucher=None):
                 amt = min(v['value'], gross)
                 discount_vat = int(round(amt * vat_rate / (1 + vat_rate)))
                 discount = amt - discount_vat
-            else:   # GIFT: tối đa N ly nước ở quầy pha chế có giá dưới 32k, ưu tiên ly đắt nhất
+            else:
                 units = []
                 for i in items:
                     if (i['parent_id'] is None and i['kind'] == 'ALACARTE' and i['status'] != 'CANCELLED'
@@ -161,7 +149,6 @@ def compute_bill(o, items, guests=None, promo=None, voucher=None):
 
 
 def load_order_for_bill(order_id, cur=None):
-    """Đọc đơn + món để tính bill. Có cur thì đọc trong transaction (khoá dòng đơn)."""
     sql_o = """
         SELECT o.id, o.table_id, o.guests, o.status, o.created_at,
                to_char(o.created_at, 'HH24:MI DD/MM') AS opened_at,
@@ -183,7 +170,6 @@ def load_order_for_bill(order_id, cur=None):
 
 
 def parse_promo(v):
-    """'on' -> True, 'off' -> False, còn lại -> None (tự động)."""
     return True if v in ('on', True) else False if v in ('off', False) else None
 
 

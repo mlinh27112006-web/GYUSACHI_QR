@@ -22,16 +22,11 @@
   </style>
 </head>
 <body>
-<div class="bar">
-  <b>Địa chỉ web của nhà hàng:</b>
-  <input id="base" oninput="draw()" placeholder="http://192.168.1.10:5000">
-  <button onclick="window.print()">In tất cả</button>
-</div>
+<div class="bar"><b>Địa chỉ web của nhà hàng:</b><input id="base" oninput="draw()" placeholder="http://192.168.1.10:5000"><button onclick="window.print()">In tất cả</button></div>
 <div class="hint">Điện thoại khách phải truy cập được địa chỉ này. Dùng IP mạng LAN của máy chủ (vd http://192.168.1.10:5000) hoặc tên miền thật, không dùng localhost.</div>
 <div id="grid" class="grid"></div>
 <script>
-  let TABLES = [];
-  let TOKENS = {};
+  let TABLES = [], TOKENS = {};
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function draw() {
     const base = document.getElementById('base').value.trim().replace(/\/+$/, '');
@@ -43,9 +38,8 @@
       g.appendChild(d);
       const url = base + '/ban/' + encodeURIComponent(t.id) + '?k=' + encodeURIComponent(TOKENS[t.id] || '');
       try {
-        const qr = qrcode(0, 'M'); qr.addData(url); qr.make();       // tự chọn phiên bản, mức sửa lỗi M
-        const n = qr.getModuleCount(), Q = 4, size = n + Q * 2;      // viền trắng 4 ô (chuẩn QR)
-        let path = '';
+        const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+        const n = qr.getModuleCount(), Q = 4, size = n + Q * 2; let path = '';
         for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) path += `M${c + Q} ${r + Q}h1v1h-1z`;
         d.querySelector('.qr').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
       } catch (e) { d.querySelector('.qr').textContent = url; }
@@ -56,7 +50,6 @@
     let saved = ''; try { saved = localStorage.getItem('qr_base') || ''; } catch (e) {}
     let auto = location.origin;
     try { const j = await (await fetch('/api/qr-base')).json(); if (j.base) auto = j.base; } catch (e) {}
-    // Nếu địa chỉ đã lưu là localhost mà máy chủ gợi ý được địa chỉ khác thì dùng địa chỉ gợi ý
     if (/localhost|127\.0\.0\.1/.test(saved)) saved = '';
     document.getElementById('base').value = saved || auto;
     const r = await (await fetch('/api/manager/tables')).json();

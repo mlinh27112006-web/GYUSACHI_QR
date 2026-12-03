@@ -4,7 +4,7 @@ Mô tả: Phục vụ: sơ đồ bàn, mở bàn, chuyển/gộp bàn, đổi g�
 
 from flask import render_template, request, jsonify, redirect, url_for, session, Blueprint
 
-from core.auth import manager_ok, qr_ok
+from core.auth import current_staff, manager_ok, qr_ok, staff_ok
 from core.db import query, transaction
 from core.helpers import (
     BUFFET_MINUTES,
@@ -14,6 +14,7 @@ from core.helpers import (
     OrderError,
     fail,
     group_by_category,
+    normalize_dish_image,
     parse_days,
     vn_now,
 )
@@ -32,8 +33,9 @@ def phucvu():
         (staff_id,), one=True
     )
 
-    if not staff or session.get('staff') != staff['id']:
-        return redirect(url_for('auth.home'))             # chưa nhập PIN (hoặc đổi sang ID khác) -> về trang đăng nhập
+    st = current_staff()
+    if not staff or not st or st['id'] != staff['id']:
+        return redirect(url_for('auth.home'))
 
     return render_template(
         'staff/phucvu.html',
@@ -44,7 +46,6 @@ def phucvu():
 
 @bp.route('/api/tables')
 def api_tables():
-    """Danh sách bàn + trạng thái hiện tại (để tô màu bàn đang dùng)."""
     rows = query("""
         SELECT t.id, t.name, t.capacity, t.min_capacity, t.floor, t.type, t.status,
                o.id AS order_id, o.guests, o.package_id, o.drink_package_id,
@@ -55,7 +56,7 @@ def api_tables():
         LEFT JOIN orders o ON o.table_id = t.id AND o.status = 'OPEN'
         WHERE t.is_active
         ORDER BY t.floor, (t.type = 'VIP'),
-                 NULLIF(regexp_replace(t.id, '\\D', '', 'g'), '')::int, t.id
+                 NULLIF(regexp_replace(t.id, '\D', '', 'g'), '')::int, t.id
     """)
     return jsonify({"tables": [dict(r) for r in rows],
                     "limit_sec": BUFFET_MINUTES * 60, "warn_sec": BUFFET_WARN_MINUTES * 60})
@@ -63,8 +64,7 @@ def api_tables():
 
 @bp.route('/api/packages')
 def api_packages():
-    """Các gói buffet. today_ok = gói có áp dụng hôm nay không (49K: T2-T5, 69K: T6-CN)."""
-    today = vn_now().isoweekday()          # 1 = thứ 2 ... 7 = chủ nhật
+    today = vn_now().isoweekday()
     food, drink = [], []
 
     for r in query("SELECT id, name, price, valid_days FROM packages WHERE is_active ORDER BY price"):
@@ -80,22 +80,25 @@ def api_packages():
 
 @bp.route('/api/menu/package/<int:package_id>')
 def api_menu_package(package_id):
-    """Món có trong 1 gói buffet, chia theo nhóm."""
     rows = query("""
-        SELECT m.id, m.name, m.category
+        SELECT m.id, m.name, m.category, m.image
         FROM package_items pi
         JOIN menu_items m ON m.id = pi.menu_item_id
         WHERE pi.package_id = %s AND m.is_active
         ORDER BY m.id
     """, (package_id,))
-    return jsonify({"categories": group_by_category([dict(r) for r in rows])})
+    items = []
+    for r in rows:
+        d = dict(r)
+        d['image'] = normalize_dish_image(d.get('image'))
+        items.append(d)
+    return jsonify({"categories": group_by_category(items)})
 
 
 @bp.route('/api/menu/alacarte')
 def api_menu_alacarte():
-    """Món gọi lẻ (có giá), gồm cả thức uống, set thịt và combo."""
     rows = [dict(r) for r in query("""
-        SELECT id, name, category, price::int AS price
+        SELECT id, name, category, price::int AS price, image
         FROM alacarte_items WHERE is_active {drink_only} ORDER BY id
     """.format(drink_only="AND station_code = 'ST01'" if request.args.get('drinks') else ''))]
 
@@ -110,7 +113,8 @@ def api_menu_alacarte():
         })
 
     for r in rows:
-        r['parts'] = parts_by_combo.get(r['id'])      # None nếu không phải combo/set
+        r['image'] = normalize_dish_image(r.get('image'))
+        r['parts'] = parts_by_combo.get(r['id'])
         r['is_combo'] = r['parts'] is not None
 
     return jsonify({"categories": group_by_category(rows)})
@@ -118,7 +122,7 @@ def api_menu_alacarte():
 
 @bp.route('/api/orders/<int:order_id>')
 def api_order(order_id):
-    if not (session.get('staff') or manager_ok() or session.get('cashier')):
+    if not (staff_ok() or manager_ok() or session.get('cashier')):
         return fail("Hết phiên đăng nhập, hãy đăng nhập lại.", 401)
     o = order_detail(order_id)
     if not o:
@@ -128,7 +132,6 @@ def api_order(order_id):
 
 @bp.route('/api/orders/open', methods=['POST'])
 def api_open_order():
-    """Mở bàn: tạo đơn mới cho bàn."""
     data = request.get_json() or {}
     try:
         guests = parse_guests(data.get('guests', 1))
@@ -138,7 +141,7 @@ def api_open_order():
     except OrderError as e:
         return fail(str(e))
     except Exception as e:
-        if getattr(e, 'pgcode', None) == '23505':       # vi phạm duy nhất: bàn vừa được người khác mở
+        if getattr(e, 'pgcode', None) == '23505':
             return fail("Bàn này vừa được mở bởi người khác, hãy tải lại.", 409)
         raise
 
@@ -147,8 +150,6 @@ def api_open_order():
 
 @bp.route('/api/orders/<int:order_id>/move', methods=['POST'])
 def api_move_order(order_id):
-    """Chuyển bàn: đưa nguyên đơn đang mở sang một bàn TRỐNG khác (món, vé, đồng hồ 120 phút đều giữ nguyên).
-    Trả về cảnh báo (không chặn) nếu bàn mới thiếu chỗ hoặc sắp có khách đặt."""
     to_id = str((request.get_json() or {}).get('to_table_id') or '')
     warnings = []
     try:
@@ -185,7 +186,7 @@ def api_move_order(order_id):
     except OrderError as e:
         return fail(str(e))
     except Exception as e:
-        if getattr(e, 'pgcode', None) == '23505':       # bàn vừa được người khác dùng
+        if getattr(e, 'pgcode', None) == '23505':
             return fail("Bàn đích vừa được người khác sử dụng, hãy tải lại danh sách bàn.", 409)
         raise
 
@@ -194,8 +195,6 @@ def api_move_order(order_id):
 
 @bp.route('/api/orders/<int:order_id>/merge', methods=['POST'])
 def api_merge_orders(order_id):
-    """Gộp bàn: chuyển toàn bộ món + số khách của bàn khác (from_table_id) vào đơn này; bàn kia trở về trống.
-    Chỉ gộp được khi hai bàn dùng cùng vé buffet (vì hoá đơn tính 1 vé × số khách)."""
     from_table = str((request.get_json() or {}).get('from_table_id') or '')
     try:
         with transaction() as cur:
@@ -206,13 +205,11 @@ def api_merge_orders(order_id):
             if src['id'] == order_id:
                 raise OrderError("Không thể gộp một bàn vào chính nó.")
 
-            # khoá theo thứ tự id để 2 người gộp cùng lúc không bị kẹt nhau
             cur.execute("""SELECT id, table_id, status, guests, package_id, drink_package_id FROM orders
                            WHERE id = ANY(%s) ORDER BY id FOR UPDATE""", ([order_id, src['id']],))
             rows = {r['id']: r for r in cur.fetchall()}
             main, other = rows.get(order_id), rows.get(src['id'])
-            if not main or not other or main['status'] != 'OPEN' or other['status'] != 'OPEN' \
-                    or other['table_id'] != from_table:
+            if not main or not other or main['status'] != 'OPEN' or other['status'] != 'OPEN'                     or other['table_id'] != from_table:
                 raise OrderError("Một trong hai bàn vừa thay đổi, hãy tải lại trang rồi thử lại.")
 
             if main['package_id'] != other['package_id'] or main['drink_package_id'] != other['drink_package_id']:
@@ -225,7 +222,6 @@ def api_merge_orders(order_id):
             cur.execute("UPDATE order_items SET order_id = %s WHERE order_id = %s", (order_id, other['id']))
             cur.execute("UPDATE orders SET guests = %s WHERE id = %s", (total, order_id))
 
-            # yêu cầu đang chờ của bàn kia: trùng loại với bàn này thì coi như đã xử lý, còn lại chuyển sang bàn này
             cur.execute("""UPDATE service_calls c SET status = 'DONE', done_at = NOW(), done_by = 'Gộp bàn'
                            WHERE c.order_id = %s AND c.status = 'OPEN'
                              AND EXISTS (SELECT 1 FROM service_calls m
@@ -234,12 +230,12 @@ def api_merge_orders(order_id):
             cur.execute("UPDATE service_calls SET table_id = %s, order_id = %s WHERE order_id = %s AND status = 'OPEN'",
                         (main['table_id'], order_id, other['id']))
 
-            cur.execute("DELETE FROM orders WHERE id = %s", (other['id'],))        # đã chuyển hết món nên đơn rỗng
+            cur.execute("DELETE FROM orders WHERE id = %s", (other['id'],))
             cur.execute("UPDATE dining_tables SET status = 'AVAILABLE' WHERE id = %s", (from_table,))
     except OrderError as e:
         return fail(str(e))
     except Exception as e:
-        if getattr(e, 'pgcode', None) == '23505':       # bàn vừa được người khác dùng
+        if getattr(e, 'pgcode', None) == '23505':
             return fail("Bàn đích vừa được người khác sử dụng, hãy tải lại danh sách bàn.", 409)
         raise
 
@@ -248,8 +244,6 @@ def api_merge_orders(order_id):
 
 @bp.route('/api/orders/<int:order_id>/change-package', methods=['POST'])
 def api_change_package(order_id):
-    """Đổi vé buffet (đồ ăn và/hoặc nước) khi bàn đang gọi món.
-    Món đã gọi giữ nguyên; nếu có món (chưa huỷ) không nằm trong gói mới thì không cho đổi."""
     data = request.get_json() or {}
     package_id = data.get('package_id') or None
     drink_id = data.get('drink_package_id') or None
@@ -282,7 +276,6 @@ def api_change_package(order_id):
                     if days and vn_now().isoweekday() not in days:
                         raise OrderError("Gói nước này không áp dụng hôm nay.")
 
-            # món buffet đã gọi mà gói mới không có -> chặn
             new_pkgs = [x for x in (package_id, drink_id) if x]
             cur.execute("""
                 SELECT DISTINCT oi.name
@@ -309,16 +302,14 @@ def api_change_package(order_id):
 
 
 def is_customer_request(data):
-    """Người gọi là KHÁCH quét QR? Do SERVER quyết định, không tin cờ do trình duyệt gửi:
-    chỉ nhân viên đã nhập PIN (có session) mới được gọi như nhân viên. Khách giả mạo không gửi cờ 'QR' vẫn bị coi là khách."""
+    """Người gọi là KHÁCH quét QR? Do SERVER quyết định, không tin cờ do trình duyệt gửi."""
     if data.get('source') == 'QR':
         return True
-    return not (session.get('staff') or manager_ok())
+    return not (staff_ok() or manager_ok())
 
 
 @bp.route('/api/orders/<int:order_id>/items', methods=['POST'])
 def api_add_items(order_id):
-    """Gửi món xuống bếp. Mỗi món: {type:'PACKAGE'|'ALACARTE', id, qty, choices:{partId: 'tên'}}"""
     data = request.get_json() or {}
     items = data.get('items') or []
     customer = is_customer_request(data)
@@ -326,7 +317,6 @@ def api_add_items(order_id):
     if not items:
         return fail("Chưa chọn món nào.")
     if customer:
-        # Khách tự gọi: chỉ món trong buffet và nước lẻ (quầy bar ST01); món lẻ khác gọi nhân viên
         for it in items:
             if it.get('type') == 'PACKAGE':
                 continue
@@ -352,7 +342,6 @@ def api_add_items(order_id):
             cur.execute("SELECT COALESCE(MAX(id), 0) AS m FROM order_items")
             first_new = cur.fetchone()['m']
 
-            # Khách tự gọi qua QR mà đã quá giờ buffet: chỉ còn gọi được tráng miệng (nhân viên vẫn gọi được bình thường)
             if customer and package_ids:
                 cur.execute("""SELECT EXTRACT(EPOCH FROM (NOW() - MIN(created_at)))::int AS e
                                FROM order_items WHERE order_id = %s""", (order_id,))
@@ -383,7 +372,6 @@ def api_add_items(order_id):
                 item_id = it.get('id')
                 note = (it.get('note') or '').strip()[:200] or None
 
-                # ---- món trong buffet ----
                 if kind == 'PACKAGE':
                     if not package_ids:
                         raise OrderError("Bàn này chưa chọn gói buffet.")
@@ -401,7 +389,6 @@ def api_add_items(order_id):
                         VALUES (%s, 'PACKAGE', %s, %s, %s, %s, 0, %s)
                     """, (order_id, m['id'], m['name'], m['station_id'], qty, note))
 
-                # ---- món gọi lẻ / combo ----
                 elif kind == 'ALACARTE':
                     cur.execute("""SELECT id, name, station_code, price::int AS price, is_active
                                    FROM alacarte_items WHERE id = %s""", (item_id,))
@@ -415,7 +402,6 @@ def api_add_items(order_id):
                                    FROM combo_details WHERE combo_id = %s ORDER BY id""", (a['id'],))
                     parts = cur.fetchall()
 
-                    # khách QR chỉ được gọi combo mà mọi món con đều thuộc quầy bar (ST01)
                     if customer and (a['station_code'] != 'ST01' or any(p_['station_code'] != 'ST01' for p_ in parts)):
                         raise OrderError("Món này vui lòng bấm 'Gọi nhân viên' để được phục vụ.")
 
@@ -426,7 +412,6 @@ def api_add_items(order_id):
                         """, (order_id, a['name'], a['station_code'], qty, a['price'], note))
                         continue
 
-                    # combo: 1 dòng tổng (tính tiền) + các dòng con (gửi bếp)
                     cur.execute("""
                         INSERT INTO order_items (order_id, kind, name, station_id, qty, unit_price, note)
                         VALUES (%s, 'COMBO', %s, NULL, %s, %s, %s) RETURNING id
@@ -445,12 +430,12 @@ def api_add_items(order_id):
                         cur.execute("""
                             INSERT INTO order_items (order_id, parent_id, kind, name, station_id, qty, unit_price, note)
                             VALUES (%s, %s, 'COMBO_PART', %s, %s, %s, 0, %s)
-                        """, (order_id, parent_id, name, p['station_code'], p['quantity'] * qty, note))   # món con gửi bếp nên cũng mang ghi chú
+                        """, (order_id, parent_id, name, p['station_code'], p['quantity'] * qty, note))
 
                 else:
                     raise OrderError("Loại món không hợp lệ.")
 
-            if customer:                                 # khách tự gọi qua mã QR ở bàn
+            if customer:
                 cur.execute("UPDATE order_items SET source = 'QR' WHERE order_id = %s AND id > %s", (order_id, first_new))
 
     except OrderError as e:
@@ -461,8 +446,6 @@ def api_add_items(order_id):
 
 @bp.route('/api/order-items/<int:item_id>/cancel', methods=['POST'])
 def api_cancel_item(item_id):
-    """Huỷ món — chỉ huỷ được khi bếp CHƯA nhận làm (trạng thái NEW), đơn đang mở, và người huỷ có quyền:
-    nhân viên đã nhập PIN (phục vụ/quản lí) hoặc khách ở đúng bàn (gửi kèm table_id của bàn quét QR)."""
     data = request.get_json() or {}
     try:
         with transaction() as cur:
@@ -506,8 +489,8 @@ def api_cancel_item(item_id):
 
 @bp.route('/api/service-calls')
 def api_service_calls():
-    """Danh sách yêu cầu đang chờ (màn hình phục vụ). ?staff=ID để đánh dấu bàn do mình phụ trách."""
-    me = session.get('staff') or ''               # lấy từ phiên đăng nhập, không tin tham số trình duyệt gửi
+    st = current_staff()
+    me = st['id'] if st else ''
     rows = query("""
         SELECT c.id, c.table_id, c.kind, to_char(c.created_at, 'HH24:MI') AS at,
                EXTRACT(EPOCH FROM (NOW() - c.created_at))::int AS waiting,
@@ -522,8 +505,9 @@ def api_service_calls():
 
 @bp.route('/api/service-calls/<int:call_id>/done', methods=['POST'])
 def api_service_call_done(call_id):
-    who = query("SELECT name FROM staffs WHERE id = %s",
-                (session.get('staff') or session.get('manager_id'),), one=True)   # người xử lý = người đang đăng nhập
+    st = current_staff()
+    who_id = st['id'] if st else session.get('manager_id')
+    who = query("SELECT name FROM staffs WHERE id = %s", (who_id,), one=True)
     with transaction() as cur:
         cur.execute("""UPDATE service_calls SET status = 'DONE', done_at = NOW(), done_by = %s
                        WHERE id = %s AND status = 'OPEN' RETURNING id""", (who['name'] if who else None, call_id))

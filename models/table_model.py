@@ -13,21 +13,17 @@ def get_tables(floor=None):
     if floor is not None:
         sql += " AND floor = %s"
         params = (floor,)
-    # Xếp bàn thường theo số (B1..B11), phòng VIP đứng sau cùng
     sql += (" ORDER BY floor, (type = 'VIP'), "
-            "NULLIF(regexp_replace(id, '\\D', '', 'g'), '')::int, id")
+            "NULLIF(regexp_replace(id, '\D', '', 'g'), '')::int, id")
     return [dict(r) for r in query(sql, params)]
 
 
 TABLE_FLOORS = (1, 2)
-
-
 NATURAL_TABLE_ORDER = ("t.floor, (t.type = 'VIP'), "
-                       "NULLIF(regexp_replace(t.id, '\\D', '', 'g'), '')::int, t.id")
+                       "NULLIF(regexp_replace(t.id, '\D', '', 'g'), '')::int, t.id")
 
 
 def table_fields(data, partial=False):
-    """Đọc + kiểm tra thông tin bàn. partial=True: chỉ kiểm tra các trường có gửi lên."""
     out = {}
     if 'name' in data or not partial:
         out['name'] = clean_name(data.get('name'), 50)

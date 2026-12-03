@@ -30,16 +30,15 @@ SECRET_IS_DEFAULT = False
 if not SECRET_KEY:
     if IS_PRODUCTION:
         raise RuntimeError("Thiếu biến môi trường SECRET_KEY (chuỗi ngẫu nhiên dài) khi chạy production.")
-    # Chạy thử trên máy mà chưa có .env: dùng khoá ngẫu nhiên cho lần chạy này (QR và phiên đăng nhập mất khi chạy lại).
     SECRET_KEY = secrets.token_hex(32)
     SECRET_IS_DEFAULT = True
     print("CẢNH BÁO: chưa đặt SECRET_KEY trong .env - đang dùng khoá tạm, mã QR cũ sẽ mất hiệu lực khi chạy lại.")
 
 SESSION_CONFIG = dict(
-    PERMANENT_SESSION_LIFETIME=timedelta(hours=14),         # đăng nhập giữ trong 1 ca
-    SESSION_COOKIE_HTTPONLY=True,                           # JavaScript không đọc được cookie đăng nhập
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=14),
+    SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE='Lax',
-    SESSION_COOKIE_SECURE=IS_PRODUCTION,   # trên Render (https) chỉ gửi cookie qua https
+    SESSION_COOKIE_SECURE=IS_PRODUCTION,
 )
 
 DATABASE_URL = os.environ.get('DATABASE_URL')
@@ -50,5 +49,4 @@ DB_CONFIG = {
     'user': os.environ.get('DB_USER', 'postgres'),
     'password': os.environ.get('DB_PASSWORD', ''),
 }
-# Mọi kết nối chạy theo giờ Việt Nam dù máy chủ chạy UTC
 PG_OPTIONS = '-c timezone=Asia/Ho_Chi_Minh'

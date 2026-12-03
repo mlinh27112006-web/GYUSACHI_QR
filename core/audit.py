@@ -11,7 +11,7 @@ from core.db import transaction
 
 
 def audit(action, target='', detail='', actor=None):
-    """Ghi nhật ký. Lỗi ghi nhật ký (VD chưa chạy file 18) không bao giờ làm hỏng thao tác chính."""
+    """Ghi nhật ký. Lỗi ghi nhật ký không bao giờ làm hỏng thao tác chính."""
     g.audited = True
     if actor is None:
         m = current_mgr()
@@ -40,13 +40,11 @@ AUDIT_ROUTES = [
     (r'^/api/manager/menu-item/new$',           'Thêm món buffet'),
 ]
 
-
 AUDIT_FIELDS = {'name': 'tên', 'role': 'chức vụ', 'is_active': 'trạng thái', 'price': 'giá', 'days': 'ngày áp dụng',
                 'capacity': 'số chỗ', 'min_capacity': 'số chỗ tối thiểu', 'floor': 'tầng', 'type': 'loại',
-                'category': 'nhóm', 'avatar': 'ảnh', 'customer_name': 'khách', 'guests': 'số khách',
+                'category': 'nhóm', 'avatar': 'ảnh', 'image': 'ảnh món', 'customer_name': 'khách', 'guests': 'số khách',
                 'table_id': 'bàn', 'date': 'ngày', 'time': 'giờ', 'id': 'mã', 'package_ids': 'gói',
                 'station_code': 'trạm', 'station_id': 'trạm', 'phone': 'SĐT', 'note': 'ghi chú'}
-
 
 AUDIT_SECRET = {'pin', 'password', 'current', 'new'}
 

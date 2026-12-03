@@ -18,25 +18,23 @@ def thungan():
     return render_template('cashier/thungan.html')
 
 
-CASHIER_DEFAULT_NAME = 'Phương'      # người thu ngân mặc định (chọn sẵn ở màn hình đăng nhập quầy)
+CASHIER_DEFAULT_NAME = 'Phương'
 
 
 def default_cashier_id():
-    row = query("SELECT id FROM staffs WHERE is_active AND name LIKE %s ORDER BY id LIMIT 1",
+    row = query("SELECT id FROM staffs WHERE is_active AND role NOT IN ('Chủ', 'Admin') AND name LIKE %s ORDER BY id LIMIT 1",
                 (f"%{CASHIER_DEFAULT_NAME}%",), one=True)
     return row['id'] if row else None
 
 
 @bp.route('/api/cashier/staff')
 def api_cashier_staff():
-    """Danh sách nhân viên để chọn "ai đang thu ngân" ở màn hình đăng nhập quầy (không có PIN)."""
     rows = query("SELECT id, name, role FROM staffs WHERE is_active AND role NOT IN ('Chủ', 'Admin') ORDER BY id")
     return jsonify({"staff": [dict(r) for r in rows], "default_id": default_cashier_id()})
 
 
 @bp.route('/api/cashier/login', methods=['POST'])
 def api_cashier_login():
-    """Thu ngân chọn tên mình rồi nhập PIN 4 số của chính nhân viên đó (bảng staffs)."""
     data = request.get_json() or {}
     pin = str(data.get('pin', '')).strip()
     left = pin_locked('cashier')
@@ -54,7 +52,7 @@ def api_cashier_login():
     session.permanent = True
     session.pop('station', None)
     session['cashier'] = True
-    session['cashier_id'] = staff['id']          # ghi vào hoá đơn (orders.cashier_id) khi thanh toán
+    session['cashier_id'] = staff['id']
     return jsonify({"success": True, "id": staff['id'], "name": staff['name']})
 
 
@@ -62,8 +60,12 @@ def api_cashier_login():
 def api_cashier_me():
     if not session.get('cashier'):
         return jsonify({"logged_in": False})
-    staff = query("SELECT id, name FROM staffs WHERE id = %s", (session.get('cashier_id'),), one=True)
-    return jsonify({"logged_in": True, "id": staff['id'] if staff else None, "name": staff['name'] if staff else None})
+    staff = query("SELECT id, name FROM staffs WHERE id = %s AND is_active", (session.get('cashier_id'),), one=True)
+    if not staff:
+        session.pop('cashier', None)
+        session.pop('cashier_id', None)
+        return jsonify({"logged_in": False})
+    return jsonify({"logged_in": True, "id": staff['id'], "name": staff['name']})
 
 
 @bp.route('/api/cashier/logout', methods=['POST'])
@@ -75,11 +77,10 @@ def api_cashier_logout():
 
 @bp.route('/api/cashier/orders')
 def api_cashier_orders():
-    """Các bàn đang có khách + tạm tính."""
     out = []
     try:
         billing = {r['table_id'] for r in query("SELECT table_id FROM service_calls WHERE status = 'OPEN' AND kind = 'BILL'")}
-    except Exception:                                  # chưa chạy file 22
+    except Exception:
         billing = set()
     for r in query("SELECT id FROM orders WHERE status = 'OPEN' ORDER BY created_at"):
         o, items = load_order_for_bill(r['id'])
@@ -105,7 +106,6 @@ def api_cashier_bill(order_id):
     b = compute_bill(o, items, guests, parse_promo(request.args.get('promo')), request.args.get('voucher') or None)
     b.update({"order_id": o['id'], "table_id": o['table_id'], "status": o['status'],
               "opened_at": o['opened_at'], "pending": pending_count(items)})
-    # thông tin in trên phiếu: tầng, nhân viên phục vụ, giờ vào đầy đủ
     extra = query("""SELECT t.floor, s.name AS staff_name,
                             to_char(o.created_at, 'DD/MM/YYYY') AS open_date,
                             to_char(o.created_at, 'HH24:MI') AS open_time
@@ -121,7 +121,7 @@ def api_cashier_bill(order_id):
 def api_cashier_pay(order_id):
     data = request.get_json() or {}
     raw = data.get('payments')
-    if raw is None:                                   # tương thích kiểu cũ: một hình thức, thu đủ
+    if raw is None:
         raw = [{"method": data.get('method'), "amount": None}]
     if not isinstance(raw, list) or not raw:
         return fail("Hãy chọn hình thức thanh toán.")
@@ -154,7 +154,6 @@ def api_cashier_pay(order_id):
             if b['voucher_error']:
                 raise OrderError(b['voucher_error'])
 
-            # mỗi khoản thu = 1 dòng order_payments; tổng các khoản phải đúng bằng số phải trả
             pays = []
             for p_ in raw:
                 try:
@@ -168,8 +167,7 @@ def api_cashier_pay(order_id):
                 raise OrderError("Tổng các khoản thu (%s) phải bằng số phải trả (%s)." % (sum(a_ for _, a_ in pays), b['total']))
             method = pays[0][0] if len({m_ for m_, _ in pays}) == 1 else 'MIXED'
 
-            # người đang thu ngân (chọn lúc đăng nhập quầy); phiên cũ chưa có thì để trống như trước
-            cur.execute("SELECT id FROM staffs WHERE id = %s", (session.get('cashier_id'),))
+            cur.execute("SELECT id FROM staffs WHERE id = %s AND is_active", (session.get('cashier_id'),))
             cashier = cur.fetchone()
 
             cur.execute("""
@@ -196,7 +194,6 @@ def api_cashier_pay(order_id):
 
 @bp.route('/api/cashier/history')
 def api_cashier_history():
-    """Các hoá đơn đã thanh toán trong hôm nay + tổng kết."""
     rows = query("""
         SELECT o.id, o.table_id, o.guests, o.payment_method, o.total, o.discount,
                to_char(o.paid_at, 'HH24:MI') AS paid_time, COALESCE(s.name, 'Thu ngân') AS cashier

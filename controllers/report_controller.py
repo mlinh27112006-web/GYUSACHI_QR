@@ -50,7 +50,7 @@ def api_manager_overview():
 
     resp = {**out, "open": dict(open_row), "total_tables": all_tables,
             "series": series, "top_today": [dict(r) for r in top]}
-    if mgr_role() == 'Quản lí':                      # doanh thu tuần/tháng và biểu đồ là của Chủ
+    if mgr_role() == 'Quản lí':
         for k in ('week', 'month', 'series'):
             resp.pop(k, None)
     return jsonify(resp)
@@ -131,7 +131,6 @@ def api_manager_invoice(order_id):
         WHERE order_id = %s AND parent_id IS NULL AND kind IN ('ALACARTE', 'COMBO') AND status <> 'CANCELLED'
         ORDER BY id""", (order_id,))
     inv = dict(o)
-    # Đã thanh toán: đơn giá lấy theo số tiền đã lưu (không đổi dù sau này quản lí sửa giá gói)
     if inv.get('guests') and inv.get('food_amount') is not None:
         inv['package_price'] = inv['food_amount'] // inv['guests']
     if inv.get('guests') and inv.get('drink_amount') is not None:
@@ -220,7 +219,7 @@ def api_manager_export():
     d_from, d_to = date_range()
     p = (d_from, d_to)
     buf = io.StringIO()
-    buf.write('sep=;\r\n')                       # để Excel (cả máy cài tiếng Việt) tự chia cột
+    buf.write('sep=;\r\n')
     w = SafeCsv(csv.writer(buf, delimiter=';'))
 
     if kind == 'invoices':
@@ -268,5 +267,5 @@ def api_manager_export():
         return fail("Loại báo cáo không hợp lệ.")
 
     audit('Xuất báo cáo', 'Hoá đơn' if kind == 'invoices' else 'Thống kê món', f"{d_from} → {d_to}")
-    return Response('﻿' + buf.getvalue(), mimetype='text/csv; charset=utf-8',
+    return Response('\ufeff' + buf.getvalue(), mimetype='text/csv; charset=utf-8',
                     headers={"Content-Disposition": f"attachment; filename=gyusachi_{kind}_{d_from}_{d_to}.csv"})

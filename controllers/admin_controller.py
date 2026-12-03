@@ -5,10 +5,10 @@ Mô tả: Quản trị: trang Quản lí, nhân viên, bàn, gói buffet, cấu 
 import os
 import re
 
-from flask import render_template, request, jsonify, redirect, session, current_app, Blueprint
+from flask import render_template, request, jsonify, redirect, Blueprint
 
 from core.audit import audit
-from core.auth import HIDDEN_ROLES, check_pin, current_mgr, manager_ok, mgr_role, pin_hash, qr_token
+from core.auth import HIDDEN_ROLES, check_pin, current_mgr, manager_ok, mgr_role, pin_hash, qr_token, staff_ok
 from core.db import query, transaction
 from core.helpers import FOOD_PACKAGE_MIN_PRICE, OrderError, clean_name, fail, lan_ip, parse_days, vn_now
 from models.settings_model import (
@@ -147,7 +147,7 @@ def api_manager_staff_edit(staff_id):
             cur.execute("SELECT id, role FROM staffs WHERE id = %s FOR UPDATE", (staff_id,))
             target = cur.fetchone()
             if not target:
-                raise OrderError("Không tìm thấy nhân viên.", )
+                raise OrderError("Không tìm thấy nhân viên.")
             if target['role'] == 'Admin' or (target['role'] == 'Chủ' and target['id'] != (current_mgr() or {}).get('id')):
                 raise OrderError("Không sửa được tài khoản này.")
             if target['role'] in HIDDEN_ROLES and ('role' in data or data.get('is_active') is False):
@@ -351,7 +351,6 @@ def api_manager_package(pid):
                     raise OrderError("Ngày áp dụng không hợp lệ.")
                 if any(d < 1 or d > 7 for d in days):
                     raise OrderError("Ngày áp dụng không hợp lệ.")
-                # không chọn ngày nào hoặc chọn cả 7 ngày = áp dụng mọi ngày
                 sets.append("valid_days = %s")
                 params.append(None if not days or len(days) == 7 else ','.join(map(str, days)))
 
@@ -420,23 +419,31 @@ def api_system_cleanup():
 @bp.route('/api/manager/system/accounts')
 def api_system_accounts():
     """Danh sách tài khoản (không có PIN) để Admin chọn đặt lại PIN."""
-    staffs = query("SELECT id, name, role, is_active FROM staffs ORDER BY id")
+    staffs = query("SELECT id, name, role, is_active FROM staffs WHERE role <> 'Chủ' ORDER BY id")
     stations = query("SELECT id, name FROM stations ORDER BY id")
     return jsonify({"success": True, "staffs": [dict(r) for r in staffs], "stations": [dict(r) for r in stations]})
 
 
 @bp.route('/api/manager/system/reset-pin', methods=['POST'])
 def api_system_reset_pin():
-    """Admin đặt lại PIN cho bất kỳ tài khoản nào (khi người dùng quên PIN)."""
+    """Admin đặt lại PIN cho tài khoản (trừ Chủ)."""
     data = request.get_json() or {}
     kind = 'station' if data.get('kind') == 'station' else 'staff'
     acc_id = str(data.get('id') or '')
     try:
         pin = check_pin(data.get('pin'))
         with transaction() as cur:
-            cur.execute(f"SELECT id FROM {'stations' if kind == 'station' else 'staffs'} WHERE id = %s FOR UPDATE", (acc_id,))
-            if not cur.fetchone():
-                raise OrderError("Không tìm thấy tài khoản.")
+            if kind == 'station':
+                cur.execute("SELECT id FROM stations WHERE id = %s FOR UPDATE", (acc_id,))
+                if not cur.fetchone():
+                    raise OrderError("Không tìm thấy trạm bếp.")
+            else:
+                cur.execute("SELECT id, role FROM staffs WHERE id = %s FOR UPDATE", (acc_id,))
+                st = cur.fetchone()
+                if not st:
+                    raise OrderError("Không tìm thấy tài khoản.")
+                if st['role'] == 'Chủ':
+                    raise OrderError("Không đặt lại PIN tài khoản Chủ ở đây.")
             if pin_taken(cur, pin, except_staff=acc_id if kind == 'staff' else None,
                          except_station=acc_id if kind == 'station' else None):
                 raise OrderError("Mã PIN này đã có người dùng, hãy chọn PIN khác.")
@@ -449,10 +456,6 @@ def api_system_reset_pin():
 
 @bp.route('/api/qr-base')
 def api_qr_base():
-    """Địa chỉ gốc để in vào mã QR bàn.
-    - Đặt biến môi trường PUBLIC_URL (vd https://gyu-qr.onrender.com) thì dùng đúng địa chỉ đó.
-    - Đang mở bằng localhost / 127.0.0.1 (chạy thử trên máy) thì đổi sang IP mạng nội bộ để điện thoại quét được.
-    - Còn lại dùng chính địa chỉ đang mở (Render)."""
     public = (os.environ.get('PUBLIC_URL') or '').strip().rstrip('/')
     if public:
         return jsonify({"base": public, "source": "PUBLIC_URL"})
@@ -466,7 +469,7 @@ def api_qr_base():
 @bp.route('/api/qr-tokens')
 def api_qr_tokens():
     """Mã xác thực QR của từng bàn — chỉ nhân viên/quản lí đã đăng nhập mới lấy được."""
-    if not (session.get('staff') or manager_ok()):
+    if not (staff_ok() or manager_ok()):
         return fail("Hết phiên đăng nhập, hãy đăng nhập lại.", 401)
     rows = query("SELECT id FROM dining_tables")
     return jsonify({"success": True, "tokens": {r['id']: qr_token(r['id']) for r in rows}})
