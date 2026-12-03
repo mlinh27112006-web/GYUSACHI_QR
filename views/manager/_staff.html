@@ -6,7 +6,7 @@
           <h3 class="text-sm font-black uppercase tracking-widest text-slate-300">Nhân viên phục vụ</h3>
           <div class="flex-1"></div>
           <button onclick="openStaff()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-black transition">
-            <i class="fa-solid fa-user-plus mr-2"></i>THÊM NHÂN VIÊN</button>
+            <i class="fa-solid fa-user-plus mr-2"></i>Thêm nhân viên</button>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
@@ -34,15 +34,15 @@
 
 <div id="pinModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) hideM('pinModal')">
   <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-xs p-6 text-center">
-    <h4 id="pinTitle" class="text-lg font-black text-white"></h4>
+    <h4 id="pinTitle" class="text-lg font-black text-slate-100"></h4>
     <p class="text-xs text-slate-400 mt-1">Nhập mã PIN mới gồm 4 chữ số</p>
     <input id="pinNew" maxlength="4" inputmode="numeric" autocomplete="off"
       onkeydown="if(event.key==='Enter') savePin()"
       class="fld mt-4 text-center text-2xl tracking-[.4em]">
-    <p id="pinErr" class="hidden text-sm text-red-400 mt-2"></p>
+    <p id="pinErr" class="hidden text-sm text-rose-400 mt-2"></p>
     <div class="flex gap-3 mt-4">
       <button onclick="hideM('pinModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">HUỶ</button>
-      <button onclick="savePin()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">ĐỔI PIN</button>
+      <button onclick="savePin()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">Đổi PIN</button>
     </div>
   </div>
 </div>
@@ -65,7 +65,7 @@
         <td class="px-4 py-3"><div class="flex items-center gap-3">
           <img src="${esc(s.avatar || '')}" alt="" class="w-9 h-9 rounded-full object-cover bg-slate-800"
                onerror="this.onerror=null;this.src=AVATAR_FALLBACK">
-          <span class="font-bold text-white">${esc(s.name)}</span></div></td>
+          <span class="font-bold text-slate-100">${esc(s.name)}</span></div></td>
         <td class="px-4 py-3 text-slate-300">${esc(s.role)}</td>
         <td class="px-4 py-3 text-right text-slate-400">${s.orders}</td>
         <td class="px-4 py-3 text-center">${s.busy ? badge('Đang phục vụ bàn', 'bg-amber-950 text-amber-300')
@@ -80,7 +80,7 @@
 
     document.getElementById('stStations').innerHTML = STAFF.stations.map(s => `
       <div class="flex items-center justify-between gap-3 text-sm">
-        <div class="min-w-0"><span class="font-bold text-white">${esc(s.id)}</span>
+        <div class="min-w-0"><span class="font-bold text-slate-100">${esc(s.id)}</span>
           <span class="text-slate-300"> · ${esc(s.name)}</span></div>
         ${btn('Đổi PIN', B_GRAY, 'pinStation', s.id)}
       </div>`).join('');

@@ -31,7 +31,7 @@
             <div><label class="lbl">Ngân hàng</label>
               <select id="pyBank" class="fld"><option value="">— Chọn ngân hàng —</option>
                 <option value="VCB">Vietcombank</option><option value="TCB">Techcombank</option><option value="MB">MB Bank</option>
-                <option value="ACB">ACB</option><option value="BIDV">BIDV</option><option value="ICB">VietinBank</option>
+                <option value="ACB">ACB</option><option value="BIDV">Bidv</option><option value="ICB">VietinBank</option>
                 <option value="VBA">Agribank</option><option value="TPB">TPBank</option><option value="VPB">VPBank</option>
                 <option value="STB">Sacombank</option><option value="SHB">SHB</option><option value="OCB">OCB</option>
                 <option value="MSB">MSB</option><option value="HDB">HDBank</option><option value="VIB">VIB</option>
@@ -39,16 +39,16 @@
             <div><label class="lbl">Số tài khoản</label><input id="pyAcc" inputmode="numeric" class="fld" placeholder="0123456789"></div>
           </div>
           <div><label class="lbl">Tên chủ tài khoản (không dấu)</label><input id="pyHolder" class="fld uppercase" placeholder="NGUYEN VAN A"></div>
-          <p id="pyErr" class="hidden text-sm text-red-400"></p>
-          <button onclick="savePayment()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">LƯU TÀI KHOẢN</button>
+          <p id="pyErr" class="hidden text-sm text-rose-400"></p>
+          <button onclick="savePayment()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">Lưu tài khoản</button>
           <p class="text-[11px] text-slate-500">Thu ngân chọn "Chuyển khoản" sẽ thấy mã VietQR có sẵn số tiền và nội dung. Hệ thống không tự biết tiền đã về, thu ngân phải kiểm tra tin nhắn ngân hàng.</p>
         </div>
 
         <p id="cfExample" class="text-sm text-amber-300 bg-amber-950/30 border border-amber-900/50 rounded-xl px-4 py-3"></p>
-        <p id="cfErr" class="hidden text-sm text-red-400"></p>
+        <p id="cfErr" class="hidden text-sm text-rose-400"></p>
         <div class="flex gap-3">
-          <button onclick="resetSettings()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">KHÔI PHỤC MẶC ĐỊNH</button>
-          <button onclick="saveSettings()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">LƯU CẤU HÌNH</button>
+          <button onclick="resetSettings()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">Khôi phục mặc định</button>
+          <button onclick="saveSettings()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">Lưu cấu hình</button>
         </div>
         <p class="text-xs text-slate-500">Đổi cấu hình có hiệu lực ngay cho các hoá đơn tính từ lúc này. Hoá đơn đã thanh toán giữ nguyên số tiền cũ.
           Dòng chữ "Đi 4 tính 3" ở trang khách (index.html) là chữ cố định, bạn nhớ sửa tay nếu đổi quy tắc.</p>
@@ -65,7 +65,7 @@
     m = /^(\d{2})-(\d{2})$/.exec(h);
     return m ? m[2] + '/' + m[1] : h;
   }
-  function holFromText(t) {                        // dd/mm -> MM-DD ; dd/mm/yyyy -> YYYY-MM-DD
+  function holFromText(t) {                        // dd/mm -> MM-DD ; dd/mm/yyyy -> Yyyy-mm-dd
     t = t.trim();
     let m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
     if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');

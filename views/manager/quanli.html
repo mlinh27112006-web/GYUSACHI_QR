@@ -8,19 +8,11 @@
   <title>Quản lí - Gyu Sachi</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
+  {% include '_theme.html' %}
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #050505; }
-    .chip.active { background: #dc2626; border-color: #dc2626; color: #fff; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
     .bar-col:hover .bar { filter: brightness(1.25); }
-    input[type=number]::-webkit-inner-spin-button { opacity: 1; }
-    .fld { width: 100%; background: #020617; border: 1px solid #1e293b; border-radius: .75rem; padding: .625rem 1rem; font-size: .875rem; outline: none; color: inherit; }
-    .fld:focus { border-color: #ef4444; }
-    .lbl { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: .1em; margin-bottom: .25rem; }
-    select.fld option { background: #0f172a; }
 
     /* In / lưu PDF: nền trắng chữ đen, ẩn thanh điều khiển */
     @media print {
@@ -40,18 +32,19 @@
 <!-- ================= ĐĂNG NHẬP ================= -->
 <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
   <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center">
-    <p class="text-red-500 font-black tracking-[.3em] text-xs">GYU SACHI</p>
-    <h1 class="text-2xl font-black mt-1">QUẢN LÍ</h1>
+    <img src="{{ url_for('static', filename='images/logo-mark.png') }}" alt="Gyu Sachi" class="w-14 h-14 object-contain mx-auto mb-3">
+    <p class="text-red-400 text-xs font-semibold">Gyu Sachi</p>
+    <h1 class="text-2xl font-black mt-1">Quản lí</h1>
     <p class="text-slate-400 text-xs mt-1">Nhập mã PIN của bạn (4 số)</p>
 
     <input id="pw" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
       onkeydown="if(event.key==='Enter') login()"
       class="mt-6 w-full text-center text-2xl tracking-[.4em] bg-slate-950 border border-slate-800 focus:border-red-500 outline-none rounded-2xl py-3">
-    <p id="loginError" class="hidden text-sm text-red-400 mt-3"></p>
+    <p id="loginError" class="hidden text-sm text-rose-400 mt-3"></p>
 
     <button onclick="login()"
-      class="mt-5 w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 font-black transition">VÀO TRANG QUẢN LÍ</button>
-    <a href="/#staff-login" class="block mt-4 text-xs text-slate-500 hover:text-white">← Quay lại</a>
+      class="mt-5 w-full py-3 rounded-xl bg-red-600 hover:bg-red-500 font-black transition">Vào trang quản lí</button>
+    <a href="/#staff-login" class="block mt-4 text-xs text-slate-500 hover:text-slate-100">← Quay lại</a>
   </div>
 </div>
 
@@ -61,15 +54,15 @@
 
   <header class="sticky top-0 z-30 flex flex-wrap items-center gap-2 md:gap-3 px-3 md:px-5 py-2 md:py-3 bg-slate-900 border-b border-slate-800">
     <div>
-      <p class="text-red-500 font-black tracking-[.3em] text-[10px]">GYU SACHI</p>
-      <h1 id="roleTitle" class="text-lg font-black leading-none">QUẢN LÍ</h1>
+      <p class="text-red-400 text-xs font-semibold">Gyu Sachi</p>
+      <h1 id="roleTitle" class="text-lg font-black leading-none">Quản lí</h1>
     </div>
 
     <nav id="tabs" class="order-last sm:order-none w-full sm:w-auto flex gap-2 overflow-x-auto no-scrollbar sm:flex-wrap sm:ml-4"></nav>
     <div class="flex-1"></div>
     <button onclick="logout()"
       class="px-3 md:px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-sm font-bold hover:bg-slate-800 transition">
-      <i class="fa-solid fa-right-from-bracket md:mr-2"></i><span class="hidden md:inline">ĐĂNG XUẤT</span>
+      <i class="fa-solid fa-right-from-bracket md:mr-2"></i><span class="hidden md:inline">Đăng xuất</span>
     </button>
   </header>
 
@@ -90,7 +83,7 @@
         <span class="text-slate-500 text-xs">đến</span>
         <input id="dTo" type="date" onchange="customRange()" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs">
         <div class="flex-1"></div>
-        <button onclick="exportCsv()" class="px-3 py-1.5 rounded-lg border border-emerald-700 text-emerald-300 text-xs font-bold hover:bg-emerald-700 hover:text-white transition">
+        <button onclick="exportCsv()" class="px-3 py-1.5 rounded-lg border border-emerald-700 text-emerald-300 text-xs font-bold hover:bg-emerald-600 hover:text-white transition">
           <i class="fa-solid fa-file-excel mr-1.5"></i>Xuất Excel</button>
         <button onclick="printReport()" class="px-3 py-1.5 rounded-lg border border-slate-600 text-slate-300 text-xs font-bold hover:bg-slate-700 transition">
           <i class="fa-solid fa-print mr-1.5"></i>In / Lưu PDF</button>
@@ -134,7 +127,7 @@
     <div class="flex items-start justify-between">
       <div>
         <p class="text-[10px] text-slate-400 uppercase tracking-widest">Hoá đơn</p>
-        <h4 id="invTitle" class="text-2xl font-black text-white"></h4>
+        <h4 id="invTitle" class="text-2xl font-black text-slate-100"></h4>
       </div>
       <button onclick="closeInv()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-red-600 transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
@@ -145,11 +138,12 @@
 <div id="dishModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) hideM('dishModal')">
   <div class="modal-box bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 max-h-[92vh] overflow-y-auto">
     <div class="flex items-start justify-between gap-3">
-      <h4 id="dmTitle" class="text-lg font-black text-white"></h4>
+      <h4 id="dmTitle" class="text-lg font-black text-slate-100"></h4>
       <button onclick="hideM('dishModal')" class="shrink-0 w-9 h-9 rounded-full bg-slate-800 hover:bg-red-600 transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="mt-4 space-y-4">
       <div><label class="lbl">Tên món</label><input id="dmName" maxlength="255" class="fld"></div>
+      <div><label class="lbl">Ảnh món ăn (đường dẫn)</label><input id="dmImage" maxlength="255" placeholder="/static/images/dishes/ten_mon.jpg" class="fld"></div>
       <div><label class="lbl">Nhóm món</label>
         <select id="dmCat" onchange="onDmCat()" class="fld"></select>
         <input id="dmCatNew" maxlength="100" placeholder="Nhập tên nhóm mới" class="hidden fld mt-2"></div>
@@ -157,7 +151,7 @@
         <select id="dmStation" class="fld"></select>
         <p id="dmComboNote" class="hidden text-[11px] text-slate-500 mt-1">Combo gồm nhiều món con (mỗi món con có trạm riêng) nên không đổi trạm ở đây.</p></div>
       <p class="text-[11px] text-slate-500">Đổi tên chỉ áp dụng cho lần gọi sau, hoá đơn cũ giữ tên cũ.</p>
-      <p id="dmErr" class="hidden text-sm text-red-400"></p>
+      <p id="dmErr" class="hidden text-sm text-rose-400"></p>
       <div class="flex gap-3 pt-1">
         <button onclick="hideM('dishModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">HUỶ</button>
         <button onclick="saveDish()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">LƯU</button>
@@ -169,7 +163,7 @@
 <div id="addModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) closeAdd()">
   <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-lg p-6 max-h-[92vh] overflow-y-auto">
     <div class="flex items-start justify-between">
-      <h4 id="addTitle" class="text-lg font-black text-white"></h4>
+      <h4 id="addTitle" class="text-lg font-black text-slate-100"></h4>
       <button onclick="closeAdd()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-red-600 transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
@@ -185,10 +179,10 @@
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="addTypeBuf" onclick="setAddType('buf')"
             class="chip px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-sm font-bold hover:border-red-500 transition">
-            <i class="fa-solid fa-fire-burner mr-2"></i>BUFFET</button>
+            <i class="fa-solid fa-fire-burner mr-2"></i>Buffet</button>
           <button type="button" id="addTypeAla" onclick="setAddType('ala')"
             class="chip px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-sm font-bold hover:border-red-500 transition">
-            <i class="fa-solid fa-utensils mr-2"></i>ALACARTE / NƯỚC</button>
+            <i class="fa-solid fa-utensils mr-2"></i>Alacarte / nước</button>
         </div>
       </div>
 
@@ -205,6 +199,12 @@
         <select id="addStation" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm"></select>
       </div>
 
+      <div>
+        <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1">Ảnh món ăn (đường dẫn, không bắt buộc)</label>
+        <input id="addImage" maxlength="255" placeholder="/static/images/dishes/ten_mon.jpg"
+          class="w-full bg-slate-950 border border-slate-800 focus:border-red-500 outline-none rounded-xl px-4 py-2.5 text-sm">
+      </div>
+
       <div id="addPriceBox">
         <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-1">Giá (đ)</label>
         <input id="addPrice" type="number" min="0" step="1000" placeholder="VD: 89000"
@@ -217,11 +217,11 @@
         <div id="addPkgs" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <p id="addError" class="hidden text-sm text-red-400"></p>
+      <p id="addError" class="hidden text-sm text-rose-400"></p>
 
       <div class="flex gap-3 pt-1">
         <button onclick="closeAdd()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">HUỶ</button>
-        <button onclick="submitAdd()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">THÊM MÓN</button>
+        <button onclick="submitAdd()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">Thêm món</button>
       </div>
     </div>
   </div>
@@ -230,7 +230,7 @@
 <div id="staffModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) hideM('staffModal')">
   <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 max-h-[92vh] overflow-y-auto">
     <div class="flex items-start justify-between">
-      <h4 id="staffTitle" class="text-lg font-black text-white"></h4>
+      <h4 id="staffTitle" class="text-lg font-black text-slate-100"></h4>
       <button onclick="hideM('staffModal')" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-red-600 transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="mt-4 space-y-4">
@@ -243,7 +243,7 @@
         <input id="stAvatar" maxlength="200" class="fld" placeholder="/static/images/Ten.png"></div>
       <div id="stPinBox"><label class="lbl">Mã PIN (4 số)</label>
         <input id="stPin" maxlength="4" inputmode="numeric" class="fld" placeholder="VD: 1234"></div>
-      <p id="stErr" class="hidden text-sm text-red-400"></p>
+      <p id="stErr" class="hidden text-sm text-rose-400"></p>
       <div class="flex gap-3 pt-1">
         <button onclick="hideM('staffModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">HUỶ</button>
         <button onclick="saveStaff()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">LƯU</button>
@@ -256,7 +256,7 @@
 <div id="tblModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) hideM('tblModal')">
   <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 max-h-[92vh] overflow-y-auto">
     <div class="flex items-start justify-between">
-      <h4 id="tbTitle" class="text-lg font-black text-white"></h4>
+      <h4 id="tbTitle" class="text-lg font-black text-slate-100"></h4>
       <button onclick="hideM('tblModal')" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-red-600 transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="mt-4 space-y-4">
@@ -272,7 +272,7 @@
         <div><label class="lbl">Số chỗ tối đa</label><input id="tbCap" type="number" min="1" max="30" class="fld"></div>
         <div><label class="lbl">Số khách tối thiểu</label><input id="tbMin" type="number" min="1" max="30" value="1" class="fld"></div>
       </div>
-      <p id="tbErr" class="hidden text-sm text-red-400"></p>
+      <p id="tbErr" class="hidden text-sm text-rose-400"></p>
       <div class="flex gap-3 pt-1">
         <button onclick="hideM('tblModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">HUỶ</button>
         <button onclick="saveTbl()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">LƯU</button>
@@ -284,7 +284,7 @@
 <div id="pkgModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) hideM('pkgModal')">
   <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 max-h-[92vh] overflow-y-auto">
     <div class="flex items-start justify-between">
-      <h4 id="pkTitle" class="text-lg font-black text-white"></h4>
+      <h4 id="pkTitle" class="text-lg font-black text-slate-100"></h4>
       <button onclick="hideM('pkgModal')" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-red-600 transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="mt-4 space-y-4">
@@ -295,7 +295,7 @@
         <div id="pkDays" class="flex flex-wrap gap-2"></div>
         <p class="text-[11px] text-slate-500 mt-2">Không chọn ngày nào (hoặc chọn đủ 7 ngày) = áp dụng mọi ngày.</p></div>
       <p id="pkWarn" class="hidden text-xs text-amber-400"></p>
-      <p id="pkErr" class="hidden text-sm text-red-400"></p>
+      <p id="pkErr" class="hidden text-sm text-rose-400"></p>
       <div class="flex gap-3 pt-1">
         <button onclick="hideM('pkgModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">HUỶ</button>
         <button onclick="savePk()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">LƯU</button>
@@ -307,7 +307,7 @@
 <div id="pvItemModal" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4" onclick="if(event.target===this) hideM('pvItemModal')">
   <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-md p-6 max-h-[92vh] overflow-y-auto">
     <div class="flex items-start justify-between">
-      <h4 id="pvTitle" class="text-lg font-black text-white"></h4>
+      <h4 id="pvTitle" class="text-lg font-black text-slate-100"></h4>
       <button onclick="hideM('pvItemModal')" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-red-600 transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="mt-4 space-y-4">
@@ -330,7 +330,7 @@
         <p class="col-span-2 text-[11px] text-slate-500">Theo số khách: trừ (định mức × số khách). Mỗi ngày: trừ đúng định mức đó.</p>
       </div>
       <div><label class="lbl">Ghi chú</label><input id="pvNote" maxlength="300" class="fld"></div>
-      <p id="pvErr" class="hidden text-sm text-red-400"></p>
+      <p id="pvErr" class="hidden text-sm text-rose-400"></p>
       <div class="flex gap-3 pt-1">
         <button onclick="hideM('pvItemModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">HUỶ</button>
         <button onclick="savePvItem()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">LƯU</button>
@@ -343,7 +343,7 @@
   <div class="bg-slate-900 border border-slate-800 rounded-3xl w-full max-w-sm p-6">
     <div class="flex items-start justify-between gap-3">
       <div><p class="text-[10px] text-slate-400 uppercase tracking-widest">Phiếu kho phục vụ</p>
-        <h4 id="pmTitle" class="text-lg font-black text-white"></h4>
+        <h4 id="pmTitle" class="text-lg font-black text-slate-100"></h4>
         <p id="pmCur" class="text-xs text-slate-400 mt-1"></p></div>
       <button onclick="hideM('pvMoveModal')" class="shrink-0 w-9 h-9 rounded-full bg-slate-800 hover:bg-red-600 transition"><i class="fa-solid fa-xmark"></i></button>
     </div>
@@ -353,10 +353,10 @@
           <option value="IN">Nhập thêm hàng mới về</option><option value="ADJUST">Kiểm kê (đặt lại số thực tế)</option></select></div>
       <div><label id="pmQtyLbl" class="lbl">Số lượng</label><input id="pmQty" inputmode="decimal" class="fld" onkeydown="if(event.key==='Enter') savePvMove()"></div>
       <div><label class="lbl">Ghi chú (không bắt buộc)</label><input id="pmNote" maxlength="200" class="fld" placeholder="VD: nhập đợt 1, vỡ 3 cái..."></div>
-      <p id="pmErr" class="hidden text-sm text-red-400"></p>
+      <p id="pmErr" class="hidden text-sm text-rose-400"></p>
       <div class="flex gap-3 pt-1">
         <button onclick="hideM('pvMoveModal')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm">HUỶ</button>
-        <button onclick="savePvMove()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">XÁC NHẬN</button>
+        <button onclick="savePvMove()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-500 font-bold text-sm">Xác nhận</button>
       </div>
     </div>
   </div>
@@ -425,7 +425,7 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-xl text-sm font-bold shadow-xl ' +
-                  (ok ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white');
+                  (ok ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white');
     clearTimeout(t._h);
     t._h = setTimeout(() => t.classList.add('hidden'), 2500);
   }
@@ -434,7 +434,7 @@
   function card(label, value, sub, color) {
     return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
       <p class="text-[10px] text-slate-400 uppercase tracking-widest">${esc(label)}</p>
-      <p class="text-2xl font-black mt-1 ${color || 'text-white'}">${value}</p>
+      <p class="text-2xl font-black mt-1 ${color || 'text-slate-100'}">${value}</p>
       ${sub ? `<p class="text-xs text-slate-500 mt-1">${sub}</p>` : ''}</div>`;
   }
 
@@ -496,7 +496,7 @@
     if (info && info.role) ROLE = info.role;
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
-    document.getElementById('roleTitle').textContent = ({ 'Quản lí': 'QUẢN LÍ', 'Chủ': 'CHỦ', 'Admin': 'ADMIN' })[ROLE] || 'QUẢN LÍ';
+    document.getElementById('roleTitle').textContent = ({ 'Quản lí': 'Quản lí', 'Chủ': 'Chủ nhà hàng', 'Admin': 'Quản trị' })[ROLE] || 'Quản lí';
     document.querySelectorAll('[data-nomgr]').forEach(e => e.classList.toggle('hidden', ROLE === 'Quản lí'));
     quickRange('7', true);
     setTab(tabsFor()[0][0]);
@@ -510,7 +510,7 @@
     if (tab === 'edit' && !subsFor().some(x => x[0] === editSub)) editSub = subsFor()[0][0];
     document.getElementById('tabs').innerHTML = tabsFor().map(x => `
       <button data-t="${x[0]}" onclick="setTab(this.dataset.t)"
-        class="chip shrink-0 whitespace-nowrap ${tab === x[0] ? 'active' : ''} px-3 md:px-4 py-2 rounded-xl border border-slate-700 text-xs md:text-sm font-bold hover:border-red-500 transition">
+        class="chip shrink-0 whitespace-nowrap ${tab === x[0] ? 'active' : ''} px-3 py-2 rounded-lg border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800 text-xs md:text-sm font-medium transition">
         <i class="fa-solid ${x[1]} mr-1.5 md:mr-2"></i>${x[2]}
       </button>`).join('');
 
@@ -599,16 +599,16 @@
   function badge(text, cls) {
     return `<span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold ${cls}">${esc(text)}</span>`;
   }
-  const B_RED = 'border-red-700 text-red-300 hover:bg-red-700 hover:text-white';
+  const B_RED = 'border-rose-700 text-rose-300 hover:bg-rose-600 hover:text-white';
   const B_GRAY = 'border-slate-600 text-slate-300 hover:bg-slate-700';
-  const B_GREEN = 'border-emerald-700 text-emerald-300 hover:bg-emerald-700 hover:text-white';
-  const B_AMBER = 'border-amber-700 text-amber-300 hover:bg-amber-700 hover:text-white';
+  const B_GREEN = 'border-emerald-700 text-emerald-300 hover:bg-emerald-600 hover:text-white';
+  const B_AMBER = 'border-amber-700 text-amber-300 hover:bg-amber-700 hover:text-slate-100';
   function btn(label, cls, fn, id) {
     return `<button data-id="${esc(id)}" onclick="${fn}(this.dataset.id)"
       class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${cls}">${label}</button>`;
   }
   const AVATAR_FALLBACK = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#1e293b"/>' +
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#e3e8f0"/>' +
     '<circle cx="20" cy="15" r="7" fill="#64748b"/><path d="M6 38c0-8 6-13 14-13s14 5 14 13z" fill="#64748b"/></svg>');
 
 

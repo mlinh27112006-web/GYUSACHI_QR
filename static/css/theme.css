@@ -1,0 +1,103 @@
+/* Gyu Sachi - giao diện dùng chung
+   Nền trắng, xanh dương làm màu nhấn, chữ xanh đen.
+   Màu Tailwind (slate, red, amber, emerald, sky...) được đổi trong views/_theme.html,
+   file này lo phần nền, chữ, ô nhập, thanh cuộn và trạng thái focus. */
+
+:root {
+  --bg: #edf2f9;
+  --surface: #fbfcfe;
+  --raised: #f1f5f9;
+  --line: #dde5f0;
+  --line-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-soft: #334155;
+  --text-mute: #64748b;
+  --brand: #2563eb;
+  --brand-press: #2563eb;
+  --accent: #2563eb;
+  --font: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection { background: rgba(37, 99, 235, .22); color: #0f172a; }
+
+/* Chữ: không in hoa toàn bộ; tiêu đề nhỏ dùng chữ thường cho dễ đọc */
+html .uppercase { text-transform: none; }
+html .tracking-widest { letter-spacing: .02em; }
+
+/* Focus rõ ràng cho bàn phím */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
+
+/* Ô nhập */
+input, select, textarea { font-family: inherit; }
+input::placeholder, textarea::placeholder { color: #94a3b8; opacity: 1; }
+input[type=number]::-webkit-inner-spin-button { opacity: .6; }
+
+.fld {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  padding: .625rem .9rem;
+  font-size: .875rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.fld:hover { border-color: var(--line-strong); }
+.fld:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, .16); }
+select.fld option { background: var(--surface); color: var(--text); }
+
+.lbl {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-mute);
+  text-transform: none;
+  letter-spacing: 0;
+  margin-bottom: .3rem;
+}
+
+/* Thanh cuộn mảnh, cùng tông */
+* { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Nút lọc / tab đang chọn */
+.chip { transition: background-color .15s, border-color .15s, color .15s; }
+html .chip.active, html .chip.active:hover { background: var(--brand-press); border-color: var(--brand-press); color: #fff; }
+
+/* Logo tròn dùng ở đầu trang */
+.brand-mark { width: 44px; height: 44px; object-fit: contain; flex-shrink: 0; }
+
+/* Thẻ chọn vai trò ở trang chủ */
+.role-card {
+  transition: border-color .15s, background-color .15s;
+}
+.role-card:hover { background-color: #f3f7fc; border-color: #bfdbfe; }
+.role-card .role-icon { transition: background-color .15s, color .15s; }
+.role-card:hover .role-icon { background: rgba(37, 99, 235, .10); color: var(--brand); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

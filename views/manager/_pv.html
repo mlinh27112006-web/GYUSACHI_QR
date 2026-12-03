@@ -25,10 +25,10 @@
               class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 focus:border-red-500 outline-none text-sm">
           </div>
           <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
-            <input id="pvLowOnly" type="checkbox" onchange="renderPv()" class="accent-red-600"> Chỉ hiện hàng sắp hết
+            <input id="pvLowOnly" type="checkbox" onchange="renderPv()" class="accent-rose-600"> Chỉ hiện hàng sắp hết
           </label>
           <button onclick="openPvItem()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-black transition">
-            <i class="fa-solid fa-plus mr-2"></i>THÊM VẬT TƯ</button>
+            <i class="fa-solid fa-plus mr-2"></i>Thêm vật tư</button>
         </div>
         <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
@@ -76,8 +76,8 @@
     if (!PV) return;
     const s = PV.summary;
     document.getElementById('pvCards').innerHTML =
-      card('Số vật tư', s.count) + card('Sắp hết', s.low, '', s.low ? 'text-amber-300' : 'text-white') +
-      card('Hết hàng / chưa nhập', s.out, '', s.out ? 'text-red-400' : 'text-white') + card('Tự trừ khi chốt ngày', s.auto);
+      card('Số vật tư', s.count) + card('Sắp hết', s.low, '', s.low ? 'text-amber-300' : 'text-slate-100') +
+      card('Hết hàng / chưa nhập', s.out, '', s.out ? 'text-rose-400' : 'text-slate-100') + card('Tự trừ khi chốt ngày', s.auto);
     document.getElementById('pvGroups').innerHTML = [['', 'Tất cả']].concat(PV.groups.map(g => [g.ma_nhom, g.ten_nhom])).map(g => `
       <button data-g="${esc(g[0])}" onclick="pvSetGroup(this.dataset.g)"
         class="chip ${pvGroup === g[0] ? 'active' : ''} px-3 py-1.5 rounded-full border border-slate-700 bg-slate-900 text-xs font-bold hover:border-red-500 transition">${esc(g[1])}</button>`).join('');
@@ -86,16 +86,16 @@
     const rows = PV.items.filter(i => (!pvGroup || i.ma_nhom === pvGroup) && (!low || (i.dang_dung && (i.low || i.out))) &&
       (!q || i.ten_vt.toLowerCase().includes(q) || i.ma_vt.toLowerCase().includes(q)));
     document.getElementById('pvBody').innerHTML = rows.map(i => {
-      const st = i.out ? 'text-red-400' : i.low ? 'text-amber-300' : 'text-white';
+      const st = i.out ? 'text-red-400' : i.low ? 'text-amber-300' : 'text-slate-100';
       const tag = !i.dang_dung ? badge('Đã tắt', 'bg-slate-800 text-slate-400')
-        : i.out ? badge(i.so_luong < 0 ? 'Âm kho' : 'Hết', 'bg-red-950 text-red-300')
+        : i.out ? badge(i.so_luong < 0 ? 'Âm kho' : 'Hết', 'bg-rose-950 text-rose-300')
         : i.low ? badge('Sắp hết', 'bg-amber-950 text-amber-300') : '';
       const upd = i.ma_update === 1
         ? badge('Tự trừ ' + fq(i.dinh_muc) + (i.kieu_tru === 'KHACH' ? '/khách' : '/ngày'), 'bg-sky-950 text-sky-300')
         : badge('Thủ công', 'bg-slate-800 text-slate-300');
       return `<tr class="border-t border-slate-800 ${i.dang_dung ? '' : 'opacity-50'}">
         <td class="px-4 py-3 text-slate-400 whitespace-nowrap">${esc(i.ma_vt)}</td>
-        <td class="px-4 py-3"><span class="font-bold text-white">${esc(i.ten_vt)}</span> ${tag}
+        <td class="px-4 py-3"><span class="font-bold text-slate-100">${esc(i.ten_vt)}</span> ${tag}
           <p class="text-[11px] text-slate-500">${esc(i.ten_nhom)}${i.ghi_chu ? ' · ' + esc(i.ghi_chu) : ''}</p></td>
         <td class="px-4 py-3 text-right font-black ${st} whitespace-nowrap">${fq(i.so_luong)} <span class="text-xs font-normal text-slate-400">${esc(i.dvt)}</span></td>
         <td class="px-4 py-3 text-right text-slate-400">${fq(i.ton_toi_thieu)}</td>

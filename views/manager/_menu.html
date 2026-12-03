@@ -18,7 +18,7 @@
           </label>
           <button onclick="openAdd()"
             class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-black transition">
-            <i class="fa-solid fa-plus mr-2"></i>THÊM MÓN
+            <i class="fa-solid fa-plus mr-2"></i>Thêm món
           </button>
         </div>
 
@@ -86,8 +86,13 @@
     document.getElementById('mBody').innerHTML = rows.map(x => `
       <tr class="border-t border-slate-800 ${x.is_active ? '' : 'opacity-50'}">
         <td class="px-4 py-2.5">
-          <span class="text-slate-100">${esc(x.name)}</span>
-          ${x.is_combo ? '<span class="ml-2 text-[10px] font-black text-amber-400 tracking-widest">COMBO</span>' : ''}
+          <div class="flex items-center gap-3">
+            ${x.image ? `<img src="${esc(x.image)}" alt="" class="w-12 h-9 rounded-lg object-cover bg-slate-950 border border-slate-800 shrink-0" onerror="this.remove()">` : ''}
+            <div>
+              <span class="text-slate-100 font-medium">${esc(x.name)}</span>
+              ${x.is_combo ? '<span class="ml-2 text-[10px] font-black text-amber-400 tracking-widest">Combo</span>' : ''}
+            </div>
+          </div>
         </td>
         <td class="px-4 py-2.5 text-slate-400">${esc(x.category)}</td>
         ${ala ? `
@@ -152,6 +157,7 @@
   function openAdd() {
     if (!MENU) return;
     document.getElementById('addName').value = '';
+    if (document.getElementById('addImage')) document.getElementById('addImage').value = '';
     document.getElementById('addPrice').value = '';
     document.getElementById('addCatNew').value = '';
     document.getElementById('addError').classList.add('hidden');
@@ -229,7 +235,7 @@
     let category = document.getElementById('addCat').value;
     if (category === '__new__') category = document.getElementById('addCatNew').value;
 
-    const body = { name: document.getElementById('addName').value, category: category };
+    const body = { name: document.getElementById('addName').value, category: category, image: (document.getElementById('addImage') || {}).value || '' };
     let url;
     if (ala) {
       url = '/api/manager/alacarte/new';
@@ -275,6 +281,7 @@
     editDish = { ala: ala, item: item };
     document.getElementById('dmTitle').textContent = (ala ? 'Sửa món gọi lẻ' : 'Sửa món buffet');
     document.getElementById('dmName').value = item.name;
+    if (document.getElementById('dmImage')) document.getElementById('dmImage').value = item.image || '';
     document.getElementById('dmCat').innerHTML =
       dishCats(ala).map(c => `<option value="${esc(c)}" ${c === item.category ? 'selected' : ''}>${esc(c)}</option>`).join('') +
       '<option value="__new__">+ Nhóm mới...</option>';
@@ -306,6 +313,8 @@
     let cat = document.getElementById('dmCat').value;
     if (cat === '__new__') cat = document.getElementById('dmCatNew').value;
     const body = { name: document.getElementById('dmName').value };
+    const dmImg = ((document.getElementById('dmImage') || {}).value || '').trim();
+    if (dmImg !== (d.item.image || '')) body.image = dmImg;
     if ((cat || '') !== (d.item.category || '')) body.category = cat;          // chỉ gửi khi có đổi
     const st = document.getElementById('dmStation');
     if (!st.disabled && st.value !== d.item.station) body[d.ala ? 'station_code' : 'station_id'] = st.value;
