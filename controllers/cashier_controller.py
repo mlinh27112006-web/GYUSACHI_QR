@@ -19,27 +19,21 @@ def thungan():
 
 
 CASHIER_DEFAULT_NAME = 'Phương'
-CASHIER_ROLE_PATTERN = '%thu%ng%'
 
 
 def default_cashier_id():
     row = query(
-        "SELECT id FROM staffs WHERE is_active AND role ILIKE %s AND name ILIKE %s ORDER BY id LIMIT 1",
-        (CASHIER_ROLE_PATTERN, f"%{CASHIER_DEFAULT_NAME}%"), one=True
+        "SELECT id FROM staffs WHERE is_active AND name ILIKE %s ORDER BY id LIMIT 1",
+        (f"%{CASHIER_DEFAULT_NAME}%",), one=True
     )
-    if not row:
-        row = query(
-            "SELECT id FROM staffs WHERE is_active AND role ILIKE %s ORDER BY id LIMIT 1",
-            (CASHIER_ROLE_PATTERN,), one=True
-        )
     return row['id'] if row else None
 
 
 @bp.route('/api/cashier/staff')
 def api_cashier_staff():
     rows = query(
-        "SELECT id, name, role FROM staffs WHERE is_active AND role ILIKE %s ORDER BY id",
-        (CASHIER_ROLE_PATTERN,)
+        "SELECT id, name, role FROM staffs WHERE is_active AND name ILIKE %s ORDER BY id",
+        (f"%{CASHIER_DEFAULT_NAME}%",)
     )
     return jsonify({"staff": [dict(r) for r in rows], "default_id": default_cashier_id()})
 
@@ -54,8 +48,8 @@ def api_cashier_login():
 
     sid = str(data.get('staff_id') or '').strip() or default_cashier_id()
     staff = query(
-        "SELECT id, name, pin FROM staffs WHERE id = %s AND is_active AND role ILIKE %s",
-        (sid, CASHIER_ROLE_PATTERN), one=True
+        "SELECT id, name, pin FROM staffs WHERE id = %s AND is_active",
+        (sid,), one=True
     ) if sid else None
     if not staff:
         return fail("Hãy chọn người thu ngân.")
